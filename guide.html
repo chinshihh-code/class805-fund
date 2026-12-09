@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>總務使用說明｜805 這一家</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF5EC;--paper:#FFFDF9;--ink:#3B332D;--ink2:#5E544C;--muted:#9A8D82;--line:#EDE3D5;--accent:#D47F57;--accent-d:#B9643E;--accent-soft:#FBE9DE;--fund-soft:#E3EFE8;--serif:"Noto Serif TC",serif;--sans:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;font-size:15.5px;
+  background-image:radial-gradient(circle at 10% -10%,#FCE7D6 0,transparent 40%),radial-gradient(circle at 100% 5%,#E6F0E6 0,transparent 35%);background-repeat:no-repeat}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo{width:52px;height:52px;border-radius:15px;background:var(--paper);display:grid;place-items:center;box-shadow:0 4px 16px rgba(120,85,50,.1);flex:none}
+h1{font-family:var(--serif);font-size:24px;margin:0;letter-spacing:.06em}
+.sub{color:var(--muted);font-size:13.5px;margin:0}
+.intro{background:var(--paper);border-radius:18px;padding:16px 18px;margin:18px 0 10px;box-shadow:0 4px 18px rgba(120,85,50,.07)}
+.intro ul{margin:6px 0 0;padding-left:1.2em}
+.intro li{margin:3px 0}
+.key{display:inline-block;background:var(--accent-soft);color:var(--accent-d);border-radius:8px;padding:0 8px;font-weight:700;font-size:14px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:center;background:var(--paper);border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 4px 18px rgba(120,85,50,.07)}
+.step:nth-child(even) .phone{order:-1}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;margin-right:8px}
+.step h2{font-family:var(--serif);font-size:19px;margin:0 0 8px;display:flex;align-items:center}
+.step p{margin:6px 0;color:var(--ink2)}
+.step ol{margin:6px 0;padding-left:1.3em;color:var(--ink2)}
+.step li{margin:4px 0}
+.tip{background:var(--fund-soft);border-radius:12px;padding:9px 12px;font-size:13.5px;color:#3F6E5A;margin-top:10px}
+.warn{background:#FFF1D9;color:#8A5E12}
+.phone{width:300px;height:560px;border-radius:38px;background:#2B2622;padding:11px;box-shadow:0 14px 34px rgba(60,40,20,.25);position:relative;justify-self:center}
+.phone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:70px;height:6px;border-radius:9px;background:#4a423c;z-index:2}
+.screen{width:278px;height:538px;border-radius:28px;overflow:hidden;background:var(--bg);position:relative}
+.screen iframe{width:375px;height:726px;border:0;transform:scale(.7413);transform-origin:0 0;pointer-events:none;background:var(--bg)}
+.screen .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.hl{position:absolute;border:3px solid #E5484D;border-radius:12px;box-shadow:0 0 0 4px rgba(229,72,77,.18);pointer-events:none;z-index:3;display:none}
+.badge{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+.foot a{color:var(--accent-d)}
+@media (max-width:720px){
+  .step{grid-template-columns:1fr;padding:18px}
+  .step:nth-child(even) .phone{order:0}
+  h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M6 8.5C6 7.1 7.1 6 8.5 6H16v20H8.5A2.5 2.5 0 0 1 6 23.5v-15Z" fill="#F7D9C6"/><path d="M16 6h7.5C24.9 6 26 7.1 26 8.5v15a2.5 2.5 0 0 1-2.5 2.5H16V6Z" fill="#DCEBE1"/><path d="M16 6v20" stroke="#D47F57" stroke-width="1.6"/><path d="M16 13.6c-1.6-1.9-4.4-.7-3.9 1.5.4 1.6 3.9 3.9 3.9 3.9s3.5-2.3 3.9-3.9c.5-2.2-2.3-3.4-3.9-1.5Z" fill="#D47F57"/></svg></div>
+    <div><h1>總務使用說明</h1><p class="sub">805 這一家・給總務媽媽的操作手冊</p></div>
+  </header>
+
+  <div class="intro">
+    <b>總務媽媽可以做的事</b>
+    <ul>
+      <li>新增、修改、刪除 <span class="key">班費</span> 和 <span class="key">家長贊助款</span> 的收支</li>
+      <li>查看家長的匯款通知（含匯款戶名），對帳後按 <span class="key">確認入帳</span></li>
+    </ul>
+    <div class="tip">行事曆、榮譽榜、段考範圍由靜詩統一更新，有新消息直接傳給她就好。</div>
+    <div class="tip warn">總務密碼會另外私訊給您，請不要貼在群組或轉傳。</div>
+  </div>
+
+  <section id="steps">
+    <div class="step">
+      <div>
+        <h2><span class="num">1</span>登入總務模式</h2>
+        <ol>
+          <li>打開網站 <b>tinyurl.com/805family</b></li>
+          <li>滑到頁面最下方，點 <span class="key">總務登入</span></li>
+          <li>輸入總務密碼，按「登入」</li>
+        </ol>
+        <div class="tip">同一支手機在關閉瀏覽器分頁前都會保持登入；用完記得登出。</div>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="login"><div class="loading">載入畫面中…</div></div></div><div class="badge">實際網站畫面</div></div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h2><span class="num">2</span>登入後的樣子</h2>
+        <p>上方會出現深色的 <b>「總務管理模式」</b> 提示條，代表登入成功。</p>
+        <p>到 <span class="key">班級帳本</span> 分頁，會多出 <b>「＋ 新增一筆」</b> 按鈕，每一筆收支旁邊也會出現 ✏️ 修改、🗑 刪除。</p>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="admin"><div class="loading">載入畫面中…</div></div></div><div class="badge">實際網站畫面</div></div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h2><span class="num">3</span>新增一筆收支</h2>
+        <ol>
+          <li>先在上方切換 <b>一般班費</b> 或 <b>家長贊助款</b></li>
+          <li>點 <span class="key">＋ 新增一筆</span></li>
+          <li>選「支出」或「收入」，填日期、金額、類別、摘要</li>
+          <li>備註可寫發票或計算方式，按「儲存」</li>
+        </ol>
+        <div class="tip">結餘、支出比例都會自動重算，不用自己加總。</div>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="entry"><div class="loading">載入畫面中…</div></div></div><div class="badge">畫面中的內容為填寫示範</div></div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h2><span class="num">4</span>修改或刪除</h2>
+        <p>在明細列表中，點該筆右側的 ✏️ 就能修改；點 🗑 會再確認一次才刪除。</p>
+        <div class="tip warn">刪除後無法復原，刪之前請再確認一次。</div>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="list"><div class="loading">載入畫面中…</div></div></div><div class="badge">實際網站畫面</div></div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h2><span class="num">5</span>確認家長匯款</h2>
+        <ol>
+          <li>點上方 <span class="key">匯款通知</span>，有待確認的會顯示紅色數字</li>
+          <li>登入後才看得到 <b>匯款戶名</b>，用戶名＋後五碼和存摺對帳</li>
+          <li>確認收到就按 <span class="key">確認入帳</span>，家長那邊會變成「已入帳」</li>
+        </ol>
+        <div class="tip">按錯可以再按「改回待確認」。重複或填錯的通知可以刪除。</div>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="notice"><div class="loading">載入畫面中…</div></div></div><div class="badge">畫面中的匯款資料為示範</div></div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h2><span class="num">6</span>用完記得登出</h2>
+        <p>按上方提示條右邊的 <span class="key">登出</span>，或頁面最下方的「總務登出」。</p>
+        <div class="tip">如果比較習慣用電腦，也可以直接打開 Google 試算表修改，網站每分鐘會自動更新。</div>
+      </div>
+      <div><div class="phone"><div class="screen" data-shot="logout"><div class="loading">載入畫面中…</div></div></div><div class="badge">實際網站畫面</div></div>
+    </div>
+  </section>
+
+  <div class="foot">有任何問題請找靜詩・<a href="./">回到 805 這一家</a></div>
+</div>
+
+<script>
+/* 每個「截圖」都是嵌入的真實網站畫面，載入後切到對應狀態（只改顯示，不會寫入任何資料） */
+const SAMPLE_NOTICES = [
+  { id: 's1', createdAt: '2026-12-08T10:00:00Z', date: '2026/12/08', amount: 4700, last5: '12345', parentOf: '8 號 徐○萱', kind: '班費', status: '待確認', payer: '徐大明' },
+  { id: 's2', createdAt: '2026-12-07T10:00:00Z', date: '2026/12/07', amount: 1000, last5: '67890', parentOf: '21 號 吳○緯', kind: '贊助款', status: '已入帳', payer: '吳小華' }
+];
+const SHOTS = {
+  login: w => { w.eval(`go('book'); openLogin(); document.querySelector('#pw') && document.querySelector('#pw').blur();`); },
+  admin: w => { w.eval(`document.body.classList.add('admin'); go('book'); setTimeout(()=>{ const h=document.querySelector('.ledger-head'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 190); }, 60);`); },
+  entry: w => { w.eval(`document.body.classList.add('admin'); go('book'); openEntry();
+      document.querySelector('#e-date').value='12/15'; document.querySelector('#e-amt').value='3600';
+      document.querySelector('#e-desc').value='第三次段考鼓勵點心'; document.querySelector('#e-note').value='點心 36 份 × 100 元';`); },
+  list: w => { w.eval(`document.body.classList.add('admin'); go('book'); setTimeout(()=>{ const h=document.querySelector('#ledgerCards'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 120); }, 60);`); },
+  notice: w => { w.eval(`load = async () => {}; S.pw = 'x'; S.notices = ${JSON.stringify(SAMPLE_NOTICES)}; document.body.classList.add('admin'); go('notice'); renderNotices();
+      setTimeout(()=>{ const h=document.querySelector('#nlist'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 260); }, 60);`); },
+  logout: w => { w.eval(`document.body.classList.add('admin'); go('book'); window.scrollTo(0,0);`); }
+};
+function mount(el) {
+  const name = el.dataset.shot;
+  const f = document.createElement('iframe');
+  f.title = '網站畫面示意'; f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true');
+  f.src = './index.html?guide=1#book';
+  f.addEventListener('load', () => {
+    const w = f.contentWindow;
+    let tries = 0;
+    const ready = () => {
+      tries++;
+      let ok = false;
+      try { ok = /更新於/.test(w.document.querySelector('#syncTime').textContent); } catch (e) {}
+      if (!ok && tries < 40) return setTimeout(ready, 250);
+      try {
+        w.eval(`load = async () => {}; document.documentElement.style.scrollBehavior='auto';`);
+        SHOTS[name](w);
+      } catch (e) { console.log('shot', name, e); }
+      const l = el.querySelector('.loading'); if (l) l.remove();
+    };
+    ready();
+  });
+  el.appendChild(f);
+}
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); mount(e.target); } }), { rootMargin: '300px' }) : null;
+document.querySelectorAll('.screen').forEach(el => io ? io.observe(el) : mount(el));
+</script>
+</body>
+</html>
