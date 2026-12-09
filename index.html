@@ -420,6 +420,20 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 }
 
 @media (max-width:640px){.tab{padding:12px 8px 10px;font-size:14px;gap:4px}.tab svg{display:none}.tabs .wrap{justify-content:space-between}}
+/* 校外比賽：橫向條列 */
+.comp{display:flex;flex-direction:column;gap:0}
+.comp-item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;column-gap:14px;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:12px 4px;background:transparent}
+.comp-item:last-child{border-bottom:0}
+.comp-item .acts{display:none}
+.comp-item .cdt{grid-column:1;grid-row:1;font-size:13px;color:var(--muted);white-space:nowrap}
+.comp-item .cname{grid-column:2;grid-row:1;margin:0;font-size:14.5px;line-height:1.6}
+.comp-item .cwho{grid-column:3;grid-row:1;white-space:nowrap;justify-self:end}
+@media (max-width:640px){
+  .comp-item{grid-template-columns:minmax(0,1fr) auto;row-gap:4px;padding:11px 2px}
+  .comp-item .cdt{grid-column:1;grid-row:1}
+  .comp-item .cwho{grid-column:2;grid-row:1}
+  .comp-item .cname{grid-column:1/-1;grid-row:2;font-size:14px}
+}
 /* 手機月曆放大 */
 @media (max-width:640px){
   main.wrap{padding-left:8px;padding-right:8px}
