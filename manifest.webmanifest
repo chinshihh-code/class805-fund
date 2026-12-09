@@ -1,0 +1,28 @@
+{
+  "name": "805 這一家",
+  "short_name": "805 這一家",
+  "description": "全班家長的公佈欄：行事曆、榮譽榜、班費、匯款通知",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF5EC",
+  "theme_color": "#D47F57",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
