@@ -467,6 +467,20 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .pwwrap .inp{padding-right:44px;width:100%}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
 .eye:hover,.eye.on{color:var(--accent-d);background:var(--accent-soft)}
+/* 照片牆 */
+.photo-wall{margin-top:16px}
+.pw-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.pw-head span,.pw-act span{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.pw-group{margin-bottom:12px}
+.pw-act{font-size:13.5px;font-weight:700;color:var(--ink2);margin:6px 0}
+.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.pw-item{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--line2);cursor:pointer}
+.pw-item img{width:100%;height:100%;object-fit:cover;display:block;transition:.2s}
+.pw-item:hover img{transform:scale(1.04)}
+.pw-item .mine{position:absolute;left:5px;top:5px;background:rgba(212,127,87,.92);color:#fff;font-size:10.5px;border-radius:999px;padding:0 7px}
+.lightbox{background:#1e1a17;border-radius:14px;display:grid;place-items:center;min-height:200px;overflow:hidden}
+.lightbox img{max-width:100%;max-height:70vh;display:block}
+@media (max-width:640px){.pw-grid{grid-template-columns:repeat(3,1fr);gap:4px}}
 /* 手機月曆放大 */
 @media (max-width:640px){
   main.wrap{padding-left:8px;padding-right:8px}
@@ -819,7 +833,9 @@ async function demoApi(action, b) {
     }
     case 'deleteRow': d[b.table] = d[b.table].filter(x => x.id !== b.id); break;
     case 'saveSetting': d.info[b.key] = b.value; break;
-    case 'uploadPhoto': if (b.albumPw !== '805happy') return { ok: false, error: '相簿密碼不正確' }; break;
+    case 'uploadPhoto': { if (b.albumPw !== '805happy') return { ok: false, error: '相簿密碼不正確' }; const id = 'p' + Math.random().toString(36).slice(2); d.photos = d.photos || []; d.photos.unshift({ id, act: b.activity, who: b.uploader, t: Date.now() }); demoSave(d); return { ok: true, id, token: 'tk' }; }
+    case 'listPhotos': return { ok: true, photos: d.photos || [] };
+    case 'deletePhoto': d.photos = (d.photos || []).filter(p => p.id !== b.id); break;
   }
   demoSave(d);
   return { ok: true };
@@ -1414,7 +1430,7 @@ function togglePw(btn) {
     : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   i.focus();
 }
-function lockAlbum() { S.albums = null; S.albumPw = null; try { localStorage.removeItem(ALBUM_PW_KEY); } catch (e) {} renderAlbum(); }
+function lockAlbum() { S.albums = null; S.albumPw = null; S.photos = null; S.photosLoaded = false; try { localStorage.removeItem(ALBUM_PW_KEY); } catch (e) {} renderAlbum(); }
 function openAlbum(id) {
   if (!S.albums) {
     S.pendingAlbum = id; closeModal(); go('honor');
@@ -1425,12 +1441,27 @@ function openAlbum(id) {
   if (!a) return toast('這個活動的相簿還在整理中');
   window.open(a.link, '_blank', 'noopener');
 }
+const MY_PHOTOS_KEY = 'c805_myphotos';
+function myPhotos() { try { return JSON.parse(localStorage.getItem(MY_PHOTOS_KEY)) || {}; } catch (e) { return {}; } }
+function saveMyPhoto(id, token) { const m = myPhotos(); m[id] = token; try { localStorage.setItem(MY_PHOTOS_KEY, JSON.stringify(m)); } catch (e) {} }
+function actName(t) { return String(t || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+function uploadActs() {
+  const today = todayStr(), list = [];
+  const evs = CLASS_EVENTS.filter(c => c.type !== '留課後').slice().sort((a, b) => {
+    const pa = a.date <= today, pb = b.date <= today;
+    return pa !== pb ? (pa ? -1 : 1) : (pa ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+  });
+  evs.forEach(c => list.push(actName(c.title)));
+  (S.albums || []).forEach(a => list.push(actName(a.title)));
+  (S.photos || []).forEach(p => list.push(p.act));
+  return [...new Set(list.filter(Boolean))];
+}
 function openUpload() {
   if (!S.albums) return openAlbum('');
-  const acts = S.albums.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const acts = uploadActs();
   openModal(`<div class="mhead"><div><h3>上傳活動照片</h3><p>照片會傳到班級的雲端資料夾，整理後放進相簿</p></div>${X}</div>
     <div class="field"><label for="u-act">哪一次活動<em>*</em></label><select class="inp" id="u-act" onchange="$('#u-act2').style.display=this.value==='__other'?'':'none'">
-      ${acts.map(a => `<option>${esc(a.title)}</option>`).join('')}<option value="__other">其他（自行填寫）</option></select>
+      ${acts.map(a => `<option>${esc(a)}</option>`).join('')}<option value="__other">其他（自行填寫）</option></select>
       <input class="inp" id="u-act2" maxlength="40" placeholder="例：寒假班遊" style="${acts.length ? 'display:none;' : ''}margin-top:8px"></div>
     <div class="field"><label for="u-who">誰的家長<em>*</em></label><select class="inp" id="u-who"><option value="">請選擇座號</option>${STUDENTS.map(n => `<option>${esc(n.split(' ')[0])} 號家長</option>`).join('')}<option>老師</option></select></div>
     <div class="field"><label>照片<em>*</em></label>
@@ -1473,6 +1504,7 @@ async function doUpload() {
       const name = (files[i].name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
       const r = await api('uploadPhoto', { albumPw: S.albumPw, activity: act, uploader: who, filename: name, mime: 'image/jpeg', data });
       if (!r.ok) throw new Error(r.error);
+      if (r.id) saveMyPhoto(r.id, r.token);
       ok++;
     } catch (e) { fail++; if (/密碼|未知的動作/.test(e.message || '')) { toast(e.message); break; } }
   }
@@ -1480,6 +1512,7 @@ async function doUpload() {
   $('#u-txt').textContent = fail ? `完成 ${ok} 張，${fail} 張沒有成功，可以再試一次` : `🎉 ${ok} 張照片都上傳好了，謝謝分享！`;
   btn.disabled = false; btn.textContent = fail ? '再上傳一次' : '再上傳其他照片';
   if (!fail) { $('#u-files').value = ''; pickedFiles(); }
+  if (ok) loadPhotos(true);
 }
 function renderAlbum() {
   const box = $('#albumBox'); if (!box) return;
@@ -1503,6 +1536,7 @@ function renderAlbum() {
         <div class="cover" style="background:${pal[i % pal.length]}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></div>
         <div class="meta"><b>${esc(a.title)}</b><span>${a.date ? esc(mdw(a.date)) : ''}${a.note ? '・' + esc(a.note) : ''}</span><em>${a.collab ? '打開相簿・可新增照片 ↗' : '打開 Google 相簿 ↗'}</em></div></a>`).join('')}</div>`
       : '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>還沒有相簿，活動照片整理好後會放在這裡</div>'}
+    <div id="photoWall" class="photo-wall"></div>
     <div class="share-box">
       <div><b>想分享活動照片？</b>
         <ol><li>按「上傳活動照片」按鈕，選活動、挑照片就送出，<b>不需要任何帳號</b>。</li>
@@ -1510,6 +1544,51 @@ function renderAlbum() {
       <button class="btn" onclick="openUpload()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>上傳活動照片</button>
     </div>
     <div class="cal-note" style="margin-top:10px">照片放在 Google 相簿，點進去可以瀏覽、下載原圖。請勿將相簿連結轉傳給班級以外的人。</div></div>`;
+  renderPhotos();
+  if (!S.photosLoaded) loadPhotos();
+}
+/* 家長上傳的照片牆 */
+async function loadPhotos(force) {
+  if (!S.albumPw) return;
+  if (S.photosLoading && !force) return;
+  S.photosLoading = true;
+  try {
+    const r = await api('listPhotos', { albumPw: S.albumPw });
+    if (r.ok) { S.photos = r.photos || []; S.photosLoaded = true; renderPhotos(); }
+  } catch (e) {}
+  S.photosLoading = false;
+}
+const thumbUrl = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+function renderPhotos() {
+  const el = $('#photoWall'); if (!el) return;
+  if (!S.photosLoaded) { el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b></div><div class="skel" style="height:80px"></div>'; return; }
+  const ps = S.photos || [];
+  if (!ps.length) { el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b></div><div class="empty" style="padding:14px">還沒有人上傳照片，歡迎第一個分享 📷</div>'; return; }
+  const mine = myPhotos(), groups = {};
+  ps.forEach(p => { (groups[p.act] = groups[p.act] || []).push(p); });
+  el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b><span>共 ' + ps.length + ' 張</span></div>' + Object.keys(groups).map(act => `
+    <div class="pw-group"><div class="pw-act">${esc(act)}<span>${groups[act].length} 張</span></div>
+      <div class="pw-grid">${groups[act].map(p => `<button class="pw-item" onclick="openPhoto('${esc(p.id)}')" aria-label="查看照片"><img loading="lazy" src="${thumbUrl(p.id, 400)}" alt="">${mine[p.id] ? '<span class="mine">我的</span>' : ''}</button>`).join('')}</div></div>`).join('');
+}
+function openPhoto(id) {
+  const p = (S.photos || []).find(x => x.id === id); if (!p) return;
+  const mine = myPhotos()[id];
+  const d = new Date(p.t);
+  openModal(`<div class="mhead"><div><h3>${esc(p.act)}</h3><p>${esc(p.who || '')}・${d.getMonth() + 1}/${d.getDate()} 上傳</p></div>${X}</div>
+    <div class="lightbox"><img src="${thumbUrl(id, 1600)}" alt=""></div>
+    <div class="mfoot" style="margin-top:12px;flex-wrap:wrap">
+      ${mine || S.pw ? `<button class="btn danger" onclick="askDeletePhoto('${esc(id)}')">刪除這張</button>` : ''}
+      <a class="btn ghost" href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">查看原圖／下載</a>
+    </div>`, true);
+}
+function askDeletePhoto(id) {
+  confirmBox('刪除這張照片？', '照片會從班級資料夾移除。', async () => {
+    const r = await api('deletePhoto', { albumPw: S.albumPw, id, token: myPhotos()[id] || '' });
+    closeModal();
+    if (!r.ok) return toast(r.error || '刪除失敗');
+    const m = myPhotos(); delete m[id]; try { localStorage.setItem(MY_PHOTOS_KEY, JSON.stringify(m)); } catch (e) {}
+    S.photos = (S.photos || []).filter(x => x.id !== id); renderPhotos(); toast('已刪除');
+  });
 }
 (async () => { try { const pw = localStorage.getItem(ALBUM_PW_KEY); if (pw) { S.albums = await albumDecrypt(pw); S.albumPw = pw; renderAlbum(); renderCal(); } } catch (e) { try { localStorage.removeItem(ALBUM_PW_KEY); } catch (x) {} } })();
 function renderAgenda(y, m) {
