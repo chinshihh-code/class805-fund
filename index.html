@@ -477,7 +477,8 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .pw-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .pw-title b{font-size:16px}
 .pw-title span{font-size:12.5px;color:var(--muted)}
-.pw-up{width:100%;justify-content:center;margin-top:14px}
+.pw-actions{display:grid;gap:8px;margin-top:14px}
+.pw-up{width:100%;justify-content:center;text-decoration:none}
 .photo-wall{margin-top:16px}
 .pw-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
 .pw-head span,.pw-act span{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
@@ -844,7 +845,7 @@ async function demoApi(action, b) {
     case 'deleteRow': d[b.table] = d[b.table].filter(x => x.id !== b.id); break;
     case 'saveSetting': d.info[b.key] = b.value; break;
     case 'uploadPhoto': { if (b.albumPw !== '805happy') return { ok: false, error: '相簿密碼不正確' }; const id = 'p' + Math.random().toString(36).slice(2); d.photos = d.photos || []; d.photos.unshift({ id, act: b.activity, who: b.uploader, t: Date.now() }); demoSave(d); return { ok: true, id, token: 'tk' }; }
-    case 'listPhotos': return { ok: true, photos: d.photos || [] };
+    case 'listPhotos': return { ok: true, photos: d.photos || [], dirs: Object.fromEntries((d.photos || []).map(p => [p.act, 'demo'])) };
     case 'deletePhoto': d.photos = (d.photos || []).filter(p => p.id !== b.id); break;
   }
   demoSave(d);
@@ -1552,7 +1553,7 @@ async function loadPhotos(force) {
   S.photosLoading = true;
   try {
     const r = await api('listPhotos', { albumPw: S.albumPw });
-    if (r.ok) { S.photos = r.photos || []; S.photosLoaded = true; renderPhotos(); }
+    if (r.ok) { S.photos = r.photos || []; S.photoDirs = r.dirs || {}; S.photosLoaded = true; renderPhotos(); }
   } catch (e) {}
   S.photosLoading = false;
 }
@@ -1582,7 +1583,11 @@ function renderPhotos() {
     el.innerHTML = `<div class="pw-top"><button class="btn ghost pw-back" onclick="openAct(null)">‹ 全部相簿</button></div>
       <div class="pw-title"><b>${esc(cur.act)}</b><span>${cur.date ? esc(mdw(cur.date)) + '・' : ''}${cur.photos.length} 張</span></div>
       <div class="pw-grid">${cur.photos.map(p => `<button class="pw-item" onclick="openPhoto('${esc(p.id)}')" aria-label="查看照片"><img loading="lazy" src="${thumbUrl(p.id, 400)}" alt="">${mine[p.id] ? '<span class="mine">我的</span>' : ''}</button>`).join('')}</div>
-      <button class="btn pw-up" onclick="openUpload('${esc(cur.act).replace(/'/g, '&#39;')}')">${UP_ICON}上傳到這本相簿</button>`;
+      <div class="pw-actions">
+        <button class="btn pw-up" onclick="openUpload('${esc(cur.act).replace(/'/g, '&#39;')}')">${UP_ICON}上傳到這本相簿</button>
+        ${(S.photoDirs || {})[cur.act] ? `<a class="btn ghost pw-up" href="https://drive.google.com/drive/folders/${encodeURIComponent(S.photoDirs[cur.act])}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>下載整本相簿</a>
+        <div class="help" style="text-align:center">會打開雲端硬碟資料夾：電腦按右上角「全部下載」會得到壓縮檔；手機可在雲端硬碟 App 裡長按多選後下載。</div>` : ''}
+      </div>`;
     return;
   }
   S.openAct = null;
