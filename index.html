@@ -434,6 +434,23 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
   .comp-item .cwho{grid-column:2;grid-row:1}
   .comp-item .cname{grid-column:1/-1;grid-row:2;font-size:14px}
 }
+/* 班級相簿 */
+.album-lock{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 8px;gap:10px}
+.album-lock .lk{width:58px;height:58px;border-radius:50%;background:var(--accent-soft);color:var(--accent-d);display:grid;place-items:center}
+.album-lock p{margin:0;font-weight:500}
+.album-lock p span{font-size:13px;color:var(--muted);font-weight:400}
+.album-form{display:flex;gap:8px;width:100%;max-width:360px}
+.album-form .inp{flex:1}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.album-item{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;text-decoration:none;color:inherit;transition:.15s}
+.album-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(120,85,50,.12)}
+.album-item .cover{height:110px;display:grid;place-items:center;color:rgba(59,51,45,.55)}
+.album-item .meta{padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.album-item .meta span{font-size:12.5px;color:var(--muted)}
+.album-item .meta em{font-style:normal;font-size:12.5px;color:var(--accent-d);margin-top:4px}
+.album-chip{margin-top:4px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;font-size:12px;color:var(--accent-d)}
+.album-chip:hover{border-color:var(--accent)}
+@media (max-width:640px){.album-grid{grid-template-columns:1fr 1fr;gap:10px}.album-item .cover{height:84px}}
 /* 手機月曆放大 */
 @media (max-width:640px){
   main.wrap{padding-left:8px;padding-right:8px}
@@ -659,6 +676,7 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
       <svg width="84" height="84" viewBox="0 0 64 64" fill="none"><path d="M20 8h24v14a12 12 0 0 1-24 0V8Z" fill="#FFF3CC" stroke="#8A5A10" stroke-width="2"/><path d="M20 12h-7v4a8 8 0 0 0 8 8M44 12h7v4a8 8 0 0 1-8 8" stroke="#8A5A10" stroke-width="2" fill="none"/><path d="M32 34v8M24 50h16l-2-8H26l-2 8Z" fill="#FFF3CC" stroke="#8A5A10" stroke-width="2" stroke-linejoin="round"/><path d="m32 13 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L32 13Z" fill="#E8A93A"/></svg>
     </div>
     <div id="honorBody"></div>
+    <div id="albumBox" style="margin-top:14px"></div>
   </section>
 </main>
 
@@ -1201,6 +1219,10 @@ const CLASS_EVENTS = [
 const EXAM_SCOPE = ``;
 /* 榮譽榜：cat 填 '一段前15名'、'二段前15名'、'二段進步獎'、'校外比賽'
    格式：{ cat: '一段前15名', rank: 1, student: '3 號 石○熹', detail: '備註／比賽名稱與獎項', date: '比賽日期' } */
+/* 班級相簿：清單以班級密碼加密（AES-GCM），只有輸入密碼才看得到相簿連結。
+   新增相簿時由靜詩提供「活動名稱、日期、Google 相簿連結」，重新加密後更新這一行。
+   行事曆的班級活動可加 album: '相簿id'，就會出現「📷 相簿」按鈕。 */
+const ALBUMS_ENC = 'mAPDxmmco3Ax0thgtpe1G7/nDE/qe38QW5kRv8HHpy0lJbAYp/fC4t5C/tc5Yw==';
 const HONOR_DATA = [
   { cat: '一段前15名', rank: 1, student: '25 號 邵○為' },
   { cat: '一段前15名', rank: 2, student: '14 號 廖○瑄' },
@@ -1266,7 +1288,7 @@ function eventsOn(ds, all) {
     const k = c.type === '留課後' ? 'stay' : 'class';
     if (!all && !S.calF[k]) return;
     const end = c.end || c.date;
-    if (ds >= c.date && ds <= end) out.push({ k, t: calTitle(c), time: c.time || '', start: c.date, end, note: c.note || '', id: c.id });
+    if (ds >= c.date && ds <= end) out.push({ k, t: calTitle(c), time: c.time || '', start: c.date, end, note: c.note || '', id: c.id, album: c.album || '' });
   });
   if (all || S.calF.mine) S.mine.forEach(m => {
     const end = m.end || m.date;
@@ -1338,8 +1360,70 @@ function evActs(e) {
 function evLine(e) {
   const range = e.start !== e.end ? `${md(e.start)}–${md(e.end)}` : '';
   const meta = [range, e.time].filter(Boolean).join('・');
-  return `<div class="ag-ev"><span class="tg k-${e.k}">${KLABEL[e.k]}</span><div class="tx">${esc(e.t)}${meta ? ` <span class="m">${esc(meta)}</span>` : ''}${e.note ? `<div class="m">${esc(e.note)}</div>` : ''}</div>${evActs(e)}</div>`;
+  return `<div class="ag-ev"><span class="tg k-${e.k}">${KLABEL[e.k]}</span><div class="tx">${esc(e.t)}${meta ? ` <span class="m">${esc(meta)}</span>` : ''}${e.note ? `<div class="m">${esc(e.note)}</div>` : ''}${e.album ? `<button class="album-chip" onclick="event.stopPropagation();openAlbum('${esc(e.album)}')">📷 活動相簿</button>` : ''}</div>${evActs(e)}</div>`;
 }
+/* ---------- 班級相簿（密碼保護） ---------- */
+S.albums = null;
+const ALBUM_PW_KEY = 'c805_album_pw';
+async function albumDecrypt(pw) {
+  const raw = Uint8Array.from(atob(ALBUMS_ENC), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function unlockAlbum(ev) {
+  if (ev) ev.preventDefault();
+  const inp = $('#albumPw'), pw = (inp ? inp.value : '').trim();
+  if (!pw) return toast('請輸入相簿密碼');
+  const b = $('#albumBtn'); if (b) { b.disabled = true; b.textContent = '解鎖中…'; }
+  try {
+    S.albums = await albumDecrypt(pw);
+    try { localStorage.setItem(ALBUM_PW_KEY, pw); } catch (e) {}
+    toast('相簿已解鎖'); renderAlbum(); renderCal();
+    if (S.pendingAlbum) { const id = S.pendingAlbum; S.pendingAlbum = null; openAlbum(id); }
+  } catch (e) {
+    toast('密碼不正確，請再確認班群公告');
+    if (b) { b.disabled = false; b.textContent = '解鎖'; }
+  }
+}
+function lockAlbum() { S.albums = null; try { localStorage.removeItem(ALBUM_PW_KEY); } catch (e) {} renderAlbum(); }
+function openAlbum(id) {
+  if (!S.albums) {
+    S.pendingAlbum = id; closeModal(); go('honor');
+    setTimeout(() => { const box = $('#albumBox'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = $('#albumPw'); if (i) i.focus(); }, 300);
+    return toast('請先輸入班級相簿密碼');
+  }
+  const a = S.albums.find(x => x.id === id);
+  if (!a) return toast('這個活動的相簿還在整理中');
+  window.open(a.link, '_blank', 'noopener');
+}
+function renderAlbum() {
+  const box = $('#albumBox'); if (!box) return;
+  const head = `<h3><span class="l"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>班級相簿</span>${S.albums ? '<button class="btn ghost" style="padding:5px 12px;font-size:13px" onclick="lockAlbum()">鎖上</button>' : ''}</h3>`;
+  if (!S.albums) {
+    box.innerHTML = `<div class="card hcard album-card">${head}
+      <div class="album-lock">
+        <div class="lk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+        <p>相簿只給 805 家長觀看<br><span>請輸入班群公告的班級相簿密碼</span></p>
+        <form class="album-form" onsubmit="unlockAlbum(event)">
+          <input class="inp" id="albumPw" type="password" autocomplete="off" placeholder="班級相簿密碼">
+          <button class="btn" id="albumBtn">解鎖</button>
+        </form>
+      </div></div>`;
+    return;
+  }
+  const list = S.albums.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const pal = ['#F4C9AE', '#CFE3D6', '#FBE3B0', '#E3DDF2', '#D7E5F2', '#F6D3DE'];
+  box.innerHTML = `<div class="card hcard album-card">${head}
+    ${list.length ? `<div class="album-grid">${list.map((a, i) => `<a class="album-item" href="${esc(a.link)}" target="_blank" rel="noopener">
+        <div class="cover" style="background:${pal[i % pal.length]}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></div>
+        <div class="meta"><b>${esc(a.title)}</b><span>${a.date ? esc(mdw(a.date)) : ''}${a.note ? '・' + esc(a.note) : ''}</span><em>打開 Google 相簿 ↗</em></div></a>`).join('')}</div>`
+      : '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>還沒有相簿，活動照片整理好後會放在這裡</div>'}
+    <div class="cal-note" style="margin-top:10px">照片放在 Google 相簿，點進去可以瀏覽、下載原圖。請勿將相簿連結轉傳給班級以外的人。</div></div>`;
+}
+(async () => { try { const pw = localStorage.getItem(ALBUM_PW_KEY); if (pw) { S.albums = await albumDecrypt(pw); renderAlbum(); renderCal(); } } catch (e) { try { localStorage.removeItem(ALBUM_PW_KEY); } catch (x) {} } })();
 function renderAgenda(y, m) {
   const days = new Date(y, m, 0).getDate(), today = todayStr(), rows = [];
   for (let d = 1; d <= days; d++) {
@@ -1508,7 +1592,7 @@ function renderHonor() {
     $('#demoBar').innerHTML = '目前是<b>預覽模式</b>：資料只存在這台裝置。接上 Google 試算表後才會正式共用。（總務預覽密碼：demo）';
   }
   try { const pw = sessionStorage.getItem('c805pw'); if (pw) { S.pw = pw; document.body.classList.add('admin'); $('#loginLink').textContent = '總務登出'; } } catch (e) {}
-  applyTheme(); renderCountdown(); renderCal(); renderHonor();
+  applyTheme(); renderCountdown(); renderCal(); renderHonor(); renderAlbum();
   const h = location.hash.slice(1); if (['book', 'notice', 'honor'].includes(h)) go(h);
   load();
   setInterval(() => { if (!document.hidden && !$('#mask').classList.contains('on')) load(true); }, 60000);
