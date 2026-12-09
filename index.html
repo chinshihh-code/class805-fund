@@ -1483,65 +1483,82 @@ function uploadActs() {
   (S.photos || []).forEach(p => list.push(p.act));
   return [...new Set(list.filter(Boolean))];
 }
+const MAX_MB = 30;
+function uploadOpts() {
+  const today = todayStr(), m = {};
+  CLASS_EVENTS.filter(c => c.type !== '留課後').forEach(c => { m[dirName(c)] = { date: c.date, title: actName(c.title) }; });
+  (S.dirs || []).forEach(d => { const x = d.name.match(/^(\d{4}-\d{2}-\d{2}) (.+)$/); if (x && !m[d.name]) m[d.name] = { date: x[1], title: x[2] }; });
+  return Object.keys(m).map(v => ({ v, date: m[v].date, t: m[v].title + '・' + mdw(m[v].date) })).sort((a, b) => {
+    const pa = a.date <= today, pb = b.date <= today;
+    return pa !== pb ? (pa ? -1 : 1) : (pa ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+  });
+}
 function openUpload(pre) {
   if (!S.albums) return openAlbum('');
-  const acts = uploadActs();
-  if (pre && !acts.includes(pre)) acts.unshift(pre);
-  openModal(`<div class="mhead"><div><h3>上傳活動照片</h3><p>照片會傳到班級的雲端資料夾，整理後放進相簿</p></div>${X}</div>
+  const opts = uploadOpts();
+  openModal(`<div class="mhead"><div><h3>上傳照片／影片</h3><p>原檔上傳不壓縮，會放進該活動的相簿資料夾</p></div>${X}</div>
     <div class="field"><label for="u-act">哪一次活動<em>*</em></label><select class="inp" id="u-act" onchange="$('#u-act2').style.display=this.value==='__other'?'':'none'">
-      ${acts.map(a => `<option>${esc(a)}</option>`).join('')}<option value="__other">其他（自行填寫）</option></select>
-      <input class="inp" id="u-act2" maxlength="40" placeholder="例：寒假班遊" style="${acts.length ? 'display:none;' : ''}margin-top:8px"></div>
+      ${opts.map(o => `<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')}<option value="__other">其他（自行填寫）</option></select>
+      <input class="inp" id="u-act2" maxlength="30" placeholder="例：校外教學" style="${opts.length ? 'display:none;' : ''}margin-top:8px"></div>
     <div class="field"><label for="u-who">誰的家長<em>*</em></label><select class="inp" id="u-who"><option value="">請選擇座號</option>${STUDENTS.map(n => `<option>${esc(n.split(' ')[0])} 號家長</option>`).join('')}<option>老師</option></select></div>
-    <div class="field"><label>照片<em>*</em></label>
-      <label class="pick"><input type="file" id="u-files" accept="image/*" multiple onchange="pickedFiles()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span id="u-count">點這裡從手機相簿挑選照片（可多選）</span></label>
-      <div class="help">照片會自動縮小再上傳，一次最多 30 張。</div></div>
+    <div class="field"><label>照片或影片<em>*</em></label>
+      <label class="pick"><input type="file" id="u-files" accept="image/*,video/*" multiple onchange="pickedFiles()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span id="u-count">點這裡從手機相簿挑選（可多選）</span></label>
+      <div class="help">原檔上傳，單一檔案上限約 ${MAX_MB}MB（照片都可以；影片約 1～2 分鐘以內）。一次最多 30 個。</div></div>
     <div id="u-prog" class="u-prog" style="display:none"><div class="bar"><b id="u-bar"></b></div><span id="u-txt"></span></div>
     <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="u-btn" onclick="doUpload()">開始上傳</button></div>`);
   if (pre) $('#u-act').value = pre;
-  if (!acts.length) $('#u-act').value = '__other';
 }
 function pickedFiles() {
-  const n = $('#u-files').files.length;
-  $('#u-count').textContent = n ? `已選 ${n} 張照片` : '點這裡從手機相簿挑選照片（可多選）';
+  const fs = [...$('#u-files').files], big = fs.filter(f => f.size > MAX_MB * 1048576).length;
+  $('#u-count').textContent = fs.length ? `已選 ${fs.length} 個檔案` + (big ? `（其中 ${big} 個超過 ${MAX_MB}MB，會略過）` : '') : '點這裡從手機相簿挑選（可多選）';
 }
-async function shrinkImage(file) {
-  const max = 2048;
-  let bmp;
-  try { bmp = await createImageBitmap(file); } catch (e) {
-    bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
-  }
-  const w = bmp.width, h = bmp.height, k = Math.min(1, max / Math.max(w, h));
-  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const url = c.toDataURL('image/jpeg', 0.85);
-  return url.slice(url.indexOf(',') + 1);
+function fileB64(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const u = String(r.result); res(u.slice(u.indexOf(',') + 1)); }; r.onerror = rej; r.readAsDataURL(file); });
+}
+function postWithProgress(body, onProg) {
+  if (DEMO) { onProg(1); return Promise.resolve({ ok: true }); }
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', CONFIG.API_URL);
+    x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+    x.upload.onprogress = e => { if (e.lengthComputable) onProg(e.loaded / e.total); };
+    x.onload = () => { try { res(JSON.parse(x.responseText)); } catch (e) { rej(new Error('伺服器回應錯誤')); } };
+    x.onerror = () => rej(new Error('網路連線中斷'));
+    x.send(body);
+  });
 }
 async function doUpload() {
-  const act = $('#u-act').value === '__other' ? $('#u-act2').value.trim() : $('#u-act').value;
-  const who = $('#u-who').value, files = [...$('#u-files').files].slice(0, 30);
+  let act = $('#u-act').value;
+  if (act === '__other') { const t = $('#u-act2').value.trim(); act = t ? todayStr() + ' ' + t : ''; }
+  const who = $('#u-who').value, all = [...$('#u-files').files].slice(0, 30);
+  const files = all.filter(f => f.size <= MAX_MB * 1048576), skipped = all.length - files.length;
   if (!act) return toast('請選擇或填寫活動');
   if (!who) return toast('請選擇是哪位同學的家長');
-  if (!files.length) return toast('請先挑選照片');
+  if (!all.length) return toast('請先挑選照片或影片');
+  if (!files.length) return toast(`檔案都超過 ${MAX_MB}MB，無法上傳`);
   const btn = $('#u-btn'); btn.disabled = true; btn.textContent = '上傳中…';
   $('#u-prog').style.display = '';
   let ok = 0, fail = 0;
   for (let i = 0; i < files.length; i++) {
-    $('#u-txt').textContent = `正在上傳第 ${i + 1} / ${files.length} 張…`;
+    const f = files[i], label = `正在上傳第 ${i + 1} / ${files.length} 個`;
+    $('#u-txt').textContent = label + '…';
     $('#u-bar').style.width = (i / files.length * 100) + '%';
     try {
-      const data = await shrinkImage(files[i]);
-      const name = (files[i].name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
-      const r = await api('uploadPhoto', { albumPw: S.albumPw, activity: act, uploader: who, filename: name, mime: 'image/jpeg', data });
+      const data = await fileB64(f);
+      const body = JSON.stringify({ action: 'uploadPhoto', albumPw: S.albumPw, activity: act, uploader: who, filename: f.name || 'file', mime: f.type || 'application/octet-stream', data });
+      const r = await postWithProgress(body, p => {
+        $('#u-bar').style.width = ((i + p * 0.95) / files.length * 100) + '%';
+        $('#u-txt').textContent = label + (p < 1 ? `（${Math.round(p * 100)}%）` : '，雲端存檔中…');
+      });
       if (!r.ok) throw new Error(r.error);
-      if (r.id) saveMyPhoto(r.id, r.token);
       ok++;
-    } catch (e) { fail++; if (/密碼|未知的動作/.test(e.message || '')) { toast(e.message); break; } }
+    } catch (e) { fail++; if (/密碼/.test(e.message || '')) { toast(e.message); break; } }
   }
   $('#u-bar').style.width = '100%';
-  $('#u-txt').textContent = fail ? `完成 ${ok} 張，${fail} 張沒有成功，可以再試一次` : `🎉 ${ok} 張照片都上傳好了，謝謝分享！`;
-  btn.disabled = false; btn.textContent = fail ? '再上傳一次' : '再上傳其他照片';
+  $('#u-txt').textContent = (fail ? `完成 ${ok} 個，${fail} 個沒有成功，可以再試一次` : `🎉 ${ok} 個檔案都上傳好了，謝謝分享！`) + (skipped ? `（${skipped} 個超過 ${MAX_MB}MB 已略過）` : '');
+  btn.disabled = false; btn.textContent = fail ? '再上傳一次' : '再上傳其他檔案';
   if (!fail) { $('#u-files').value = ''; pickedFiles(); }
-  if (ok) loadPhotos(true);
+  if (ok) { S.dirsLoaded = false; loadDirs(); }
 }
 function renderAlbum() {
   const box = $('#albumBox'); if (!box) return;
@@ -1613,11 +1630,11 @@ function renderDirs() {
   el.innerHTML = (html || '<div class="empty" style="padding:14px">還沒有相簿</div>') + `
     <div class="share-box">
       <div><b>怎麼看照片、上傳照片？</b>
-        <ol><li>點活動名稱，會打開該活動的 <b>Google 雲端硬碟資料夾</b>，照片、影片都在裡面。</li>
-        <li><b>上傳</b>：先登入 Google 帳號，手機在雲端硬碟 App 按右下角「＋」→「上傳」；電腦按左上角「新增」→「檔案上傳」。原檔上傳不會被壓縮，影片也可以。</li>
-        <li><b>下載</b>：電腦按右上角「全部下載」會得到壓縮檔；手機長按照片多選後下載。</li></ol></div>
+        <ol><li><b>看／下載</b>：點活動名稱，會打開該活動的雲端資料夾。電腦按右上角「全部下載」會得到壓縮檔；手機長按多選後下載。</li>
+        <li><b>上傳</b>：按下面的按鈕，選活動、挑照片或影片就送出，<b>不需要 Google 帳號</b>，原檔不壓縮。</li></ol></div>
+      <button class="btn" onclick="openUpload()">${UP_ICON}上傳照片／影片</button>
     </div>
-    <div class="cal-note" style="margin-top:10px">大家都能上傳，請只刪除自己上傳的檔案。相簿連結請勿轉傳給班級以外的人。</div>`;
+    <div class="cal-note" style="margin-top:10px">傳錯想刪除，請告訴總務媽媽。相簿連結請勿轉傳給班級以外的人。</div>`;
 }
 /* 家長上傳的照片牆 */
 async function loadPhotos(force) {
