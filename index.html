@@ -225,6 +225,181 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
   .card{padding:16px}
   .row2{grid-template-columns:1fr}
 }
+/* ===== 行事曆 ===== */
+.cal-wrap{position:relative;border-radius:26px;padding:22px 20px 20px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(160deg,#FFF9F2 0%,#FCEFE3 100%);box-shadow:var(--shadow);transition:background .4s}
+.cal-wrap canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.cal-wrap>.cal-in{position:relative;z-index:1}
+.deco{position:absolute;inset:0 0 auto 0;height:0;z-index:1;pointer-events:none}
+.cal-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-top h2{font-family:var(--serif);margin:0;font-size:22px;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+.cal-top .greet{font-size:13px;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+.cal-top .term{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.7);border-radius:999px;padding:4px 12px}
+.cds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;margin-bottom:16px}
+.cd{background:rgba(255,255,255,.94);border-radius:18px;padding:13px 15px 12px;box-shadow:0 1px 2px rgba(80,55,30,.05);position:relative;overflow:hidden}
+.cd .t{font-size:13px;color:var(--ink2);font-weight:500;display:flex;align-items:center;gap:6px}
+.cd .t i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cd .n{font-size:32px;font-weight:700;line-height:1.15;margin:4px 0 1px;color:var(--ink)}
+.cd .n small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.cd .n.word{font-size:20px;padding:7px 0 4px}
+.cd .dt{font-size:12px;color:var(--muted)}
+.cd.next{box-shadow:0 0 0 2px var(--accent) inset,0 4px 14px rgba(212,127,87,.18)}
+.cd.next::after{content:"下一個";position:absolute;top:10px;right:10px;font-size:10.5px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+.cd.past{opacity:.55}
+.scope-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1.5px dashed var(--accent);background:rgba(255,255,255,.9);
+  border-radius:18px;padding:10px 16px;color:var(--accent-d);font-size:12.5px;font-weight:500;min-width:96px;line-height:1.3;text-align:center;transition:.15s}
+.scope-btn:hover{background:#fff;transform:translateY(-1px)}
+.scope-btn small{font-size:11px;color:var(--muted);font-weight:400}
+.calcard{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 1px 3px rgba(80,55,30,.06)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mnav-l{display:flex;align-items:center;gap:10px}
+.mt{font-family:var(--serif);font-size:20px;font-weight:700;min-width:7.5em;text-align:center;letter-spacing:.04em}
+.mbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink2);transition:.15s}
+.mbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent-d)}
+.mbtn:disabled{opacity:.3;cursor:default}
+.mtabs{display:flex;gap:4px}
+.mtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--ink2)}
+.mtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:#fff;color:var(--ink2);transition:.15s}
+.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lg.off{opacity:.42}
+.lg.off i{background:#ccc!important}
+.lg.static{cursor:default;border-style:dashed}
+.legend .sp{flex:1}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd{text-align:center;font-size:12px;color:var(--muted);padding:2px 0 4px;font-weight:500}
+.wd.sun{color:#C0675A}.wd.sat{color:#4F79A6}
+.day{min-height:104px;border-radius:12px;padding:6px 6px 5px;background:#fff;border:1px solid var(--line2);display:flex;flex-direction:column;gap:3px;text-align:left;overflow:hidden;transition:.12s;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.day:hover{border-color:var(--accent);transform:translateY(-1px)}
+.day.blank{background:transparent;border:0;cursor:default;transform:none}
+.day .dn{font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0}
+.day.sun .dn>span:first-child{color:#C0675A}
+.day.sat .dn>span:first-child{color:#4F79A6}
+.day.we{background:#F4F1EB}
+.day.brk{background:#EFF5EE;border-color:#DCEADB}
+.day.brk .hn{color:#4F8A66}
+.day.hol{background:#FDE5DE;border-color:#F6CDBF}
+.day.hol .dn>span:first-child{color:#C0503A}
+.day.hol .hn{color:#B2513F}
+.day.past{opacity:.6}
+.day.today{box-shadow:0 0 0 2px var(--accent);opacity:1}
+.day.today .dn>span:first-child{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 7px}
+.hn{font-size:10.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{font-size:11px;line-height:1.4;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid transparent}
+.k-school{background:#E8EEF6;color:#3D5F88;border-color:#7E9CC4!important}
+.k-exam{background:#FBE1D3;color:#A3431F;font-weight:700;border-color:#D9693E!important}
+.k-parent{background:#EFE9F6;color:#6A5592;border-color:#A491C7!important}
+.k-class{background:var(--accent-soft);color:var(--accent-d);border-color:var(--accent)!important}
+.k-stay{background:#E1EFE6;color:#356B4F;border-color:#5F9B78!important;font-weight:500}
+.k-hol{background:#FDE5DE;color:#B2513F;border-color:#E5917C!important}
+.more{font-size:10.5px;color:var(--muted);padding-left:4px}
+.dots{display:none;gap:3px;margin-top:auto;flex-wrap:wrap}
+.dots i{width:6px;height:6px;border-radius:50%;display:block;border:0}
+.dots i.k-school{background:#7E9CC4}.dots i.k-exam{background:#D9693E}.dots i.k-parent{background:#A491C7}
+.dots i.k-class{background:var(--accent)}.dots i.k-stay{background:#5F9B78}
+/* 本月行事列表 */
+.agenda{margin-top:18px}
+.agenda h3{font-family:var(--serif);font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.agenda h3 .hint{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted)}
+.ag-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:10px 2px;border-top:1px solid var(--line2)}
+.ag-row.past{opacity:.5}
+.ag-row.today{background:linear-gradient(90deg,var(--accent-soft),transparent 70%);border-radius:12px}
+.ag-date{text-align:center;line-height:1.15}
+.ag-date b{display:block;font-size:22px;font-weight:700}
+.ag-date span{font-size:11.5px;color:var(--muted)}
+.ag-date.sun b{color:#C0675A}.ag-date.sat b{color:#4F79A6}.ag-date.hol b{color:#C0503A}
+.ag-ev{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px;min-width:0}
+.ag-ev .tg{font-size:11px;padding:1px 8px;border-radius:999px;white-space:nowrap;flex:none;margin-top:2px;border-left:0!important}
+.ag-ev .tx{min-width:0;flex:1}
+.ag-ev .tx .m{font-size:12px;color:var(--muted)}
+.ag-ev .acts{flex:none;display:flex}
+.cal-note{font-size:12px;color:var(--muted);margin-top:12px;display:flex;gap:6px;align-items:flex-start}
+.day-ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.day-ev:last-child{border-bottom:0}
+/* 主題：聖誕 */
+.cal-wrap.t-xmas{background:radial-gradient(circle at 20% 0%,#D8433A 0,transparent 55%),linear-gradient(170deg,#B8252C 0%,#951B24 55%,#6F121B 100%)}
+.t-xmas .cal-top h2{color:#fff}
+.t-xmas .cal-top .greet{color:#FCE3A6}
+.t-xmas .cal-top .term{background:rgba(255,255,255,.16);color:#fff}
+.t-xmas .scope-btn{background:rgba(255,255,255,.95);border-color:#E7B65A}
+.t-xmas .calcard{box-shadow:0 10px 30px rgba(60,0,0,.25)}
+/* 主題：白色雪季 */
+.cal-wrap.t-winter{background:radial-gradient(circle at 85% 0%,#FFFFFF 0,transparent 50%),linear-gradient(170deg,#EEF4FA 0%,#DDE8F3 100%)}
+.t-winter .cal-top h2{color:#2E4E6E}
+.t-winter .cal-top .greet{color:#5F86AD}
+.t-winter .cd.next{box-shadow:0 0 0 2px #7FA6CC inset}
+.t-winter .cd.next::after{background:#5F86AD}
+/* 主題：農曆新年 */
+.cal-wrap.t-cny{background:radial-gradient(circle at 80% -10%,#E8423A 0,transparent 50%),linear-gradient(170deg,#C8102E 0%,#A50D25 55%,#7D0A1C 100%)}
+.t-cny .cal-top h2{color:#FBD775}
+.t-cny .cal-top .greet{color:#FFE9B0}
+.t-cny .cal-top{padding-right:118px}
+@media (max-width:640px){.t-cny .cal-top{padding-right:0}.t-cny .deco svg{width:80px!important;height:64px!important;right:6px!important}.t-cny .cal-top h2{max-width:70%}}
+.t-cny .cal-top .term{background:rgba(251,215,117,.18);color:#FBD775}
+.t-cny .cd{background:#FFF9EC}
+.t-cny .cd.next{box-shadow:0 0 0 2px #E2A933 inset}
+.t-cny .cd.next::after{background:#C8102E}
+.t-cny .scope-btn{background:#FFF9EC;border-color:#E2A933;color:#A50D25}
+.t-cny .calcard{box-shadow:0 10px 30px rgba(80,0,0,.28);border:1px solid #F3D48A}
+.fu{display:inline-grid;place-items:center;width:34px;height:34px;background:#C8102E;color:#FBD775;transform:rotate(45deg);border:2px solid #FBD775;border-radius:4px;font-size:15px;margin-right:4px}
+.fu span{transform:rotate(-45deg);font-family:var(--serif)}
+/* 榮譽榜 */
+.honor-hero{border-radius:24px;padding:22px 22px;background:linear-gradient(135deg,#F7D98B,#E8B04B 60%,#D99A35);color:#5A3B0C;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.honor-hero h2{font-family:var(--serif);margin:0;font-size:24px;letter-spacing:.08em}
+.honor-hero p{margin:4px 0 0;font-size:13.5px;opacity:.85}
+.honor-hero svg{position:absolute;right:18px;top:50%;transform:translateY(-50%);opacity:.9}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.hcard h3{font-family:var(--serif);font-size:17px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hcard h3 .l{display:flex;align-items:center;gap:8px}
+.hcard h3 .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#FBF0D6;color:#A8741A;flex:none}
+.hrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line2)}
+.hrow:last-child{border-bottom:0}
+.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--line2);color:var(--ink2)}
+.medal.m1{background:linear-gradient(135deg,#F9DE7C,#DDA929);color:#6B4A00;box-shadow:0 2px 6px rgba(221,169,41,.4)}
+.medal.m2{background:linear-gradient(135deg,#EEF0F3,#B9C0C9);color:#4A525C}
+.medal.m3{background:linear-gradient(135deg,#F2CDA8,#C98B53);color:#5E3613}
+.hrow .who{font-weight:500}
+.hrow .det{font-size:12.5px;color:var(--muted)}
+.comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.comp-item{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;position:relative}
+.comp-item .cdt{font-size:12px;color:var(--muted)}
+.comp-item .cname{font-weight:700;margin:3px 0 6px;font-size:15px}
+.comp-item .cwho{font-size:13px;color:var(--accent-d);background:var(--accent-soft);display:inline-block;padding:1px 9px;border-radius:999px}
+.comp-item .acts{position:absolute;top:8px;right:8px}
+.pending{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 10px;color:var(--muted);font-size:14px}
+.pending svg{opacity:.5}
+@media (max-width:820px){
+  .cds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .scope-btn{grid-column:1/-1;flex-direction:row;padding:10px}
+  .hgrid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .cal-wrap{padding:16px 12px 14px;border-radius:22px}
+  .cal-top h2{font-size:19px}
+  .cd{padding:10px 10px 9px;border-radius:14px}
+  .cd .t{font-size:11.5px}
+  .cd .n{font-size:24px}
+  .cd .n small{font-size:12px;margin-left:2px}
+  .cd .n.word{font-size:15px;padding:6px 0 3px}
+  .cd .dt{font-size:10.5px}
+  .cd.next::after{display:none}
+  .calcard{padding:10px 8px;border-radius:16px}
+  .mt{font-size:17px;min-width:6.5em}
+  .mtabs{display:none}
+  .grid7{gap:3px}
+  .day{min-height:58px;padding:4px 3px;border-radius:9px;gap:2px}
+  .day .dn{font-size:12.5px;flex-direction:column;align-items:flex-start;gap:0}
+  .day.today .dn>span:first-child{padding:0 5px}
+  .hn{font-size:9px;max-width:100%}
+  .ev,.more{display:none}
+  .dots{display:flex}
+  .ag-row{grid-template-columns:46px minmax(0,1fr);gap:8px}
+  .ag-date b{font-size:19px}
+  .honor-hero svg{width:64px;height:64px;right:12px}
+}
+
+@media (max-width:640px){.tab{padding:12px 8px 10px;font-size:14px;gap:4px}.tab svg{display:none}.tabs .wrap{justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -237,7 +412,7 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
       </div>
       <div>
         <h1>805 班級帳本</h1>
-        <p>班費與家長贊助款收支公開 ・ <span id="syncTime">讀取中…</span></p>
+        <p>行事曆・班費收支・匯款通知・榮譽榜 ・ <span id="syncTime">讀取中…</span></p>
       </div>
     </div>
     <div class="icon-btns">
@@ -251,7 +426,11 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 
 <nav class="tabs" aria-label="主要分頁">
   <div class="wrap">
-    <button class="tab on" data-view="book" onclick="go('book')">
+    <button class="tab on" data-view="cal" onclick="go('cal')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      行事曆
+    </button>
+    <button class="tab" data-view="book" onclick="go('book')">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h3M8 17h6"/></svg>
       班級帳本
     </button>
@@ -260,19 +439,79 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
       匯款通知
       <span class="dot" id="waitDot" style="display:none">0</span>
     </button>
+    <button class="tab" data-view="honor" onclick="go('honor')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>
+      榮譽榜
+    </button>
   </div>
 </nav>
 
 <main class="wrap">
   <div class="adminbar">
-    <span>✦ 總務管理模式：可新增、修改、刪除收支，並確認匯款入帳</span>
+    <span>✦ 總務管理模式：可編輯收支、班級行事曆、榮譽榜與段考範圍，並確認匯款入帳</span>
     <button onclick="logout()">登出</button>
   </div>
   <div id="demoBar" class="demo" style="display:none"></div>
   <div id="announce" class="notice-banner" style="display:none"></div>
 
+  <!-- ============ 行事曆 ============ -->
+  <section class="view on" id="v-cal">
+    <div class="cal-wrap" id="calWrap">
+      <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+      <div class="deco" id="calDeco" aria-hidden="true"></div>
+      <div class="cal-in">
+        <div class="cal-top">
+          <div>
+            <h2 id="calTitle">805 行事曆</h2>
+            <div class="greet" id="calGreet">學校行事、班級活動一次看</div>
+          </div>
+          <span class="term">敦化國中 115 學年度第 1 學期</span>
+        </div>
+
+        <div class="cds" id="cds"></div>
+
+        <div class="calcard">
+          <div class="mnav">
+            <div class="mnav-l">
+              <button class="mbtn" id="mPrev" onclick="moveMonth(-1)" aria-label="上個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+              <div class="mt" id="mTitle"></div>
+              <button class="mbtn" id="mNext" onclick="moveMonth(1)" aria-label="下個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="mtabs" id="mTabs"></div>
+            <button class="btn only-admin" onclick="openCalEdit()" style="padding:8px 14px;font-size:14px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增班級行事
+            </button>
+          </div>
+          <div class="legend" id="legend">
+            <button class="lg" data-f="school" onclick="toggleF('school')"><i style="background:#7E9CC4"></i>學校行事曆</button>
+            <button class="lg" data-f="class" onclick="toggleF('class')"><i style="background:var(--accent)"></i>班級行事曆</button>
+            <button class="lg" data-f="stay" onclick="toggleF('stay')"><i style="background:#5F9B78"></i>留課後・值班</button>
+            <span class="sp"></span>
+            <span class="lg static"><i style="background:#D9693E"></i>段考</span>
+            <span class="lg static"><i style="background:#F4F1EB;border:1px solid #DDD5C8"></i>週六日</span>
+            <span class="lg static"><i style="background:#FDE5DE;border:1px solid #F0BBAA"></i>放假／連假</span>
+            <span class="lg static"><i style="background:#EFF5EE;border:1px solid #CFE2CD"></i>寒假</span>
+          </div>
+          <div class="grid7">
+            <div class="wd sun">日</div><div class="wd">一</div><div class="wd">二</div><div class="wd">三</div><div class="wd">四</div><div class="wd">五</div><div class="wd sat">六</div>
+          </div>
+          <div class="grid7" id="grid" style="margin-top:4px"></div>
+
+          <div class="agenda">
+            <h3>本月行事 <span class="hint">點日期可看當天詳細內容</span></h3>
+            <div id="agenda"></div>
+          </div>
+          <div class="cal-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>學校行事節錄自敦化國中 115-1 學生版行事曆（與八年級、全校相關項目）。下學期開學日、第二學期行事曆待學校公布後更新。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 班級帳本 ============ -->
-  <section class="view on" id="v-book">
+  <section class="view" id="v-book">
     <div class="stats" id="stats">
       <div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
       <div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
@@ -361,6 +600,15 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
         <div class="nlist" id="nlist"></div>
       </div>
     </div>
+  </section>
+  <!-- ============ 榮譽榜 ============ -->
+  <section class="view" id="v-honor">
+    <div class="honor-hero">
+      <h2>805 榮譽榜</h2>
+      <p>為每一份努力喝采，也謝謝一路陪伴的家長與老師</p>
+      <svg width="84" height="84" viewBox="0 0 64 64" fill="none"><path d="M20 8h24v14a12 12 0 0 1-24 0V8Z" fill="#FFF3CC" stroke="#8A5A10" stroke-width="2"/><path d="M20 12h-7v4a8 8 0 0 0 8 8M44 12h7v4a8 8 0 0 1-8 8" stroke="#8A5A10" stroke-width="2" fill="none"/><path d="M32 34v8M24 50h16l-2-8H26l-2 8Z" fill="#FFF3CC" stroke="#8A5A10" stroke-width="2" stroke-linejoin="round"/><path d="m32 13 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L32 13Z" fill="#E8A93A"/></svg>
+    </div>
+    <div id="honorBody"></div>
   </section>
 </main>
 
@@ -470,7 +718,7 @@ function demoSeed() {
     sponsor: [
       { id: id(), date: '8上結轉', category: '期初結餘', desc: '承接 723 贊助專款期末結餘', income: 10198, expense: 0, note: '自動連動 723 贊助款明細結餘' }
     ],
-    notices: [],
+    notices: [], cal: [], honor: [],
     info: { '匯款資訊': '兆豐銀行（017）敦化分行\n帳號：210-10370341\n戶名：黃瀞嬅', '公告': '' }
   };
 }
@@ -479,9 +727,10 @@ function demoSave(d) { try { localStorage.setItem('c805demo', JSON.stringify(d))
 async function demoApi(action, b) {
   await new Promise(r => setTimeout(r, 220));
   const d = demoLoad();
-  const needAdmin = ['login','adminData','saveEntry','deleteEntry','setNoticeStatus','deleteNotice'];
+  const needAdmin = ['login','adminData','saveEntry','deleteEntry','setNoticeStatus','deleteNotice','saveRow','deleteRow','saveSetting'];
   if (needAdmin.includes(action) && S.pw !== 'demo' && b.password !== 'demo') return { ok: false, error: '密碼錯誤（預覽密碼：demo）' };
-  const pub = admin => ({ ok: true, fund: d.fund, sponsor: d.sponsor, info: d.info,
+  d.cal = d.cal || []; d.honor = d.honor || [];
+  const pub = admin => ({ ok: true, fund: d.fund, sponsor: d.sponsor, info: d.info, cal: d.cal, honor: d.honor,
     notices: d.notices.map(n => { const o = Object.assign({}, n); if (!admin) delete o.payer; return o; }) });
   switch (action) {
     case 'list': return pub(false);
@@ -497,6 +746,14 @@ async function demoApi(action, b) {
     case 'deleteEntry': d[b.account] = d[b.account].filter(x => x.id !== b.id); break;
     case 'setNoticeStatus': d.notices.forEach(n => { if (n.id === b.id) n.status = b.status; }); break;
     case 'deleteNotice': d.notices = d.notices.filter(n => n.id !== b.id); break;
+    case 'saveRow': {
+      const L = d[b.table];
+      if (b.row.id) { const i = L.findIndex(x => x.id === b.row.id); if (i >= 0) L[i] = b.row; }
+      else L.push(Object.assign({}, b.row, { id: Math.random().toString(36).slice(2) }));
+      break;
+    }
+    case 'deleteRow': d[b.table] = d[b.table].filter(x => x.id !== b.id); break;
+    case 'saveSetting': d.info[b.key] = b.value; break;
   }
   demoSave(d);
   return { ok: true };
@@ -508,6 +765,7 @@ async function load(quiet) {
     const res = await api(S.pw ? 'adminData' : 'list');
     if (!res.ok) throw new Error(res.error || '讀取失敗');
     S.fund = res.fund || []; S.sponsor = res.sponsor || []; S.notices = res.notices || []; S.info = res.info || {};
+    S.cal = res.cal || []; S.honor = res.honor || [];
     S.loaded = true;
     const t = new Date();
     $('#syncTime').textContent = '更新於 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
@@ -526,7 +784,7 @@ function totals(L) {
 }
 
 /* ---------- 繪製 ---------- */
-function render() { renderStats(); renderCats(); renderFlow(); renderLedger(); renderNotices(); renderInfo(); }
+function render() { renderStats(); renderCats(); renderFlow(); renderLedger(); renderNotices(); renderInfo(); renderCountdown(); renderCal(); renderHonor(); }
 
 function renderStats() {
   const f = totals(S.fund), s = totals(S.sponsor);
@@ -662,7 +920,8 @@ function copyAcct(a) {
 function go(v) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  history.replaceState(null, '', v === 'notice' ? '#notice' : '#');
+  history.replaceState(null, '', location.search + (v === 'cal' ? '#' : '#' + v));
+  if (v === 'cal' && FX.resize) setTimeout(FX.resize, 30);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function setAcc(a) {
@@ -846,6 +1105,386 @@ function openCopy() {
     </tbody><tfoot><tr><td>合計</td><td>9 科</td><td class="r num">${t.n}</td><td class="r num">${t.c}</td><td class="r num">${fmt(t.m)}</td><td>100%</td><td style="font-weight:400;color:var(--muted);font-size:12px">與影印中心帳單相符</td></tr></tfoot></table></div>`, true);
 }
 
+/* =========================================================
+   行事曆設定（新學期行事曆出來後，更新這一區即可）
+   ========================================================= */
+const CAL_MONTHS = ['2026-12', '2027-01', '2027-02'];
+const COUNTDOWNS = [
+  { t: '第三次段考', d: '2027-01-18', e: '2027-01-19', color: '#D9693E' },
+  { t: '寒假開始', d: '2027-01-21', color: '#5F9B78' },
+  { t: '春節除夕', d: '2027-02-05', color: '#C8102E' }
+];
+const EXAM_LABEL = '第三次段考';
+const BREAK = { from: '2027-01-21', to: '2027-02-10', label: '寒假' };
+const HOLIDAYS = {
+  '2026-12-25': '行憲紀念日', '2026-12-26': '連假', '2026-12-27': '連假',
+  '2027-01-01': '元旦', '2027-01-02': '元旦連假', '2027-01-03': '元旦連假',
+  '2027-02-04': '小年夜', '2027-02-05': '除夕', '2027-02-06': '春節初一', '2027-02-07': '初二',
+  '2027-02-08': '初三', '2027-02-09': '初四補假', '2027-02-10': '初五補假',
+  '2027-02-27': '228連假', '2027-02-28': '和平紀念日'
+};
+/* k：exam 段考／school 學校／parent 親職 */
+const SCHOOL_EVENTS = [
+  { d: '2026-12-02', e: '2026-12-03', t: '第二次定期評量', k: 'exam' },
+  { d: '2026-12-03', t: '八年級社區高職專業群科參訪', time: '13:00–16:00' },
+  { d: '2026-12-04', e: '2026-12-11', t: '八年級 3 對 3 籃球賽' },
+  { d: '2026-12-04', t: '敦化學堂：八年級優良學生競選影片播放' },
+  { d: '2026-12-04', t: '心韻父母效能成長班講座 5', k: 'parent' },
+  { d: '2026-12-09', t: '發第二次定期評量成績單' },
+  { d: '2026-12-09', t: '第 40 屆校內科展繳件' },
+  { d: '2026-12-09', t: '晨間共讀 7' },
+  { d: '2026-12-11', t: '敦化學堂：八、九年級優良學生投票' },
+  { d: '2026-12-11', t: '心韻父母效能成長班講座 6', k: 'parent' },
+  { d: '2026-12-13', t: '全國語文競賽' },
+  { d: '2026-12-14', t: '讀報教育結束' },
+  { d: '2026-12-14', e: '2026-12-16', t: '第二次作業抽查' },
+  { d: '2026-12-14', e: '2026-12-18', t: '班級書庫第二次評分' },
+  { d: '2026-12-16', t: '晨間共讀 8' },
+  { d: '2026-12-17', t: '八年級朝會' },
+  { d: '2026-12-18', t: '心韻父母效能成長班講座 7', k: 'parent' },
+  { d: '2026-12-21', t: '班級交享閱：班書移回圖書館' },
+  { d: '2026-12-21', e: '2026-12-22', t: '八年級生活筆記抽查' },
+  { d: '2026-12-21', e: '2026-12-28', t: '第 40 屆校內科展展覽' },
+  { d: '2026-12-23', t: '晨間共讀 9' },
+  { d: '2026-12-30', t: '晨間共讀 10' },
+  { d: '2026-12-31', t: '八年級朝會' },
+  { d: '2027-01-04', t: '全年級朝會' },
+  { d: '2027-01-08', t: '健教期末考', time: '第 5 節', k: 'exam' },
+  { d: '2027-01-08', t: '八年級課後學習活動結束' },
+  { d: '2027-01-08', t: '敦化學堂：七、八年級最後一次社團' },
+  { d: '2027-01-08', t: '心韻父母效能成長班講座 8', k: 'parent' },
+  { d: '2027-01-18', e: '2027-01-19', t: '第三次定期評量', k: 'exam' },
+  { d: '2027-01-20', t: '休業式' },
+  { d: '2027-01-21', t: '寒假開始' },
+  { d: '2027-01-22', t: '改過銷過申請截止' }
+];
+const WD = '日一二三四五六';
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseD = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const todayStr = () => ymd(new Date());
+const mdw = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; };
+const md = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+const KLABEL = { school: '學校', exam: '段考', parent: '親職', class: '班級', stay: '留課後', hol: '放假' };
+
+S.cal = []; S.honor = []; S.calF = { school: true, class: true, stay: true };
+S.mi = Math.max(0, CAL_MONTHS.indexOf(todayStr().slice(0, 7)));
+
+function dutyFmt(s) {
+  const a = String(s || '').split(/[、,，\s]+/).map(x => x.replace(/號$/, '')).filter(Boolean);
+  return a.length ? a.map(x => x + ' 號').join('、') + '家長' : '';
+}
+function calTitle(c) {
+  if (c.type === '留課後') return (c.title || '段考前留課後') + (c.duty ? '・值班 ' + dutyFmt(c.duty) : '');
+  return c.title;
+}
+function eventsOn(ds, all) {
+  const out = [];
+  if (all || S.calF.school) SCHOOL_EVENTS.forEach(e => {
+    if (ds >= e.d && ds <= (e.e || e.d)) out.push({ k: e.k || 'school', t: e.t, time: e.time || '', start: e.d, end: e.e || e.d });
+  });
+  (S.cal || []).forEach(c => {
+    const k = c.type === '留課後' ? 'stay' : 'class';
+    if (!all && !S.calF[k]) return;
+    const end = c.end || c.date;
+    if (ds >= c.date && ds <= end) out.push({ k, t: calTitle(c), time: c.time || '', start: c.date, end, note: c.note || '', id: c.id });
+  });
+  const rank = { exam: 0, stay: 1, class: 2, school: 3, parent: 4 };
+  return out.sort((a, b) => rank[a.k] - rank[b.k]);
+}
+
+/* ---------- 倒數 ---------- */
+function renderCountdown() {
+  const t = parseD(todayStr());
+  let marked = false;
+  const html = COUNTDOWNS.map(c => {
+    const diff = Math.round((parseD(c.d) - t) / 864e5);
+    const endDiff = Math.round((parseD(c.e || c.d) - t) / 864e5);
+    let n, cls = 'cd';
+    if (diff > 0) { n = `<div class="n num">${diff}<small>天</small></div>`; if (!marked) { cls += ' next'; marked = true; } }
+    else if (endDiff >= 0) n = `<div class="n word">${diff === 0 ? '就是今天' : '進行中'}</div>`;
+    else { n = '<div class="n word">已結束</div>'; cls += ' past'; }
+    const range = c.e ? mdw(c.d) + '–' + md(c.e) : mdw(c.d);
+    return `<div class="${cls}"><div class="t"><i style="background:${c.color}"></i>${esc(c.t)}</div>${n}<div class="dt num">${range}</div></div>`;
+  }).join('');
+  $('#cds').innerHTML = html + `<button class="scope-btn" onclick="openScope()" title="${EXAM_LABEL}範圍">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5h-5A1.5 1.5 0 0 1 4 17V5.5Z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 0 20 17V5.5Z"/></svg>
+      <span>段考範圍<br><small>${(S.info && (S.info['段考範圍'] || '').trim()) ? '點我查看' : '待學校公布'}</small></span></button>`;
+}
+function openScope() {
+  const v = (S.info['段考範圍'] || '').trim();
+  openModal(`<div class="mhead"><div><h3>${EXAM_LABEL}範圍</h3><p>${mdw(COUNTDOWNS[0].d)}–${md(COUNTDOWNS[0].e)}</p></div>${X}</div>
+    ${v ? `<div style="white-space:pre-line;font-size:15px;line-height:1.8;background:var(--line2);border-radius:14px;padding:14px 16px">${esc(v)}</div>`
+        : `<div class="pending"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>待學校公布，公布後會更新在這裡</div>`}
+    <div class="only-admin" style="margin-top:16px">
+      <div class="field"><label for="scopeTxt">（總務）編輯段考範圍</label><textarea class="inp" id="scopeTxt" rows="6" placeholder="例：&#10;國文：第 7–12 課&#10;英文：Unit 5–8">${esc(v)}</textarea></div>
+      <div class="mfoot"><button class="btn" id="scopeBtn" onclick="saveScope()">儲存</button></div>
+    </div>`);
+}
+async function saveScope() {
+  const b = $('#scopeBtn'); b.disabled = true;
+  try {
+    const r = await api('saveSetting', { key: '段考範圍', value: $('#scopeTxt').value.trim() });
+    if (!r.ok) throw new Error(r.error);
+    closeModal(); toast('已更新段考範圍'); load(true);
+  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; }
+}
+
+/* ---------- 月曆 ---------- */
+function moveMonth(n) { S.mi = Math.min(CAL_MONTHS.length - 1, Math.max(0, S.mi + n)); renderCal(); }
+function toggleF(k) { S.calF[k] = !S.calF[k]; renderCal(); }
+function renderCal() {
+  const [y, m] = CAL_MONTHS[S.mi].split('-').map(Number);
+  $('#mTitle').textContent = `${y} 年 ${m} 月`;
+  $('#mPrev').disabled = S.mi === 0; $('#mNext').disabled = S.mi === CAL_MONTHS.length - 1;
+  $('#mTabs').innerHTML = CAL_MONTHS.map((s, i) => `<button class="${i === S.mi ? 'on' : ''}" onclick="S.mi=${i};renderCal()">${+s.slice(5)} 月</button>`).join('');
+  document.querySelectorAll('#legend .lg[data-f]').forEach(b => b.classList.toggle('off', !S.calF[b.dataset.f]));
+  const lead = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate(), today = todayStr();
+  let h = '';
+  for (let i = 0; i < lead; i++) h += '<div class="day blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`, dow = (lead + d - 1) % 7;
+    const hol = HOLIDAYS[ds], brk = !hol && ds >= BREAK.from && ds <= BREAK.to;
+    const evs = eventsOn(ds);
+    const cls = ['day', dow === 0 ? 'sun' : '', dow === 6 ? 'sat' : '', (dow === 0 || dow === 6) ? 'we' : '',
+      brk ? 'brk' : '', hol ? 'hol' : '', ds < today ? 'past' : '', ds === today ? 'today' : ''].join(' ');
+    const label = hol || (brk ? BREAK.label : '');
+    h += `<button class="${cls}" onclick="openDay('${ds}')" aria-label="${m}月${d}日${label ? ' ' + label : ''}${evs.length ? '，' + evs.length + ' 項行事' : ''}">
+      <div class="dn"><span>${d}</span>${label ? `<span class="hn">${esc(label)}</span>` : ''}</div>
+      ${evs.slice(0, 3).map(e => `<div class="ev k-${e.k}">${esc(e.t)}</div>`).join('')}
+      ${evs.length > 3 ? `<div class="more">還有 ${evs.length - 3} 項</div>` : ''}
+      <div class="dots">${evs.slice(0, 4).map(e => `<i class="k-${e.k}"></i>`).join('')}</div></button>`;
+  }
+  $('#grid').innerHTML = h;
+  renderAgenda(y, m);
+  if (FX.resize) FX.resize();
+}
+function evActs(e) {
+  return e.id ? `<span class="acts only-admin"><button class="mini" title="修改" onclick="event.stopPropagation();openCalEdit('${esc(e.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="event.stopPropagation();askDeleteCal('${esc(e.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>` : '';
+}
+function evLine(e) {
+  const range = e.start !== e.end ? `${md(e.start)}–${md(e.end)}` : '';
+  const meta = [range, e.time].filter(Boolean).join('・');
+  return `<div class="ag-ev"><span class="tg k-${e.k}">${KLABEL[e.k]}</span><div class="tx">${esc(e.t)}${meta ? ` <span class="m">${esc(meta)}</span>` : ''}${e.note ? `<div class="m">${esc(e.note)}</div>` : ''}</div>${evActs(e)}</div>`;
+}
+function renderAgenda(y, m) {
+  const days = new Date(y, m, 0).getDate(), today = todayStr(), rows = [];
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`, dow = parseD(ds).getDay();
+    const items = [];
+    const hol = HOLIDAYS[ds];
+    if (hol && !/連假/.test(hol)) items.push({ k: 'hol', t: hol + (/補假/.test(hol) ? '' : '　放假'), start: ds, end: ds });
+    eventsOn(ds).forEach(e => { if (e.start === ds || d === 1) items.push(e); });
+    if (!items.length) continue;
+    const dc = hol ? 'hol' : dow === 0 ? 'sun' : dow === 6 ? 'sat' : '';
+    rows.push(`<div class="ag-row ${ds < today ? 'past' : ''} ${ds === today ? 'today' : ''}">
+      <div class="ag-date ${dc}"><b class="num">${d}</b><span>週${WD[dow]}</span></div>
+      <div>${items.map(evLine).join('')}</div></div>`);
+  }
+  $('#agenda').innerHTML = rows.join('') || '<div class="empty">這個月沒有行事</div>';
+}
+function openDay(ds) {
+  const evs = eventsOn(ds, true), hol = HOLIDAYS[ds];
+  const brk = !hol && ds >= BREAK.from && ds <= BREAK.to;
+  openModal(`<div class="mhead"><div><h3>${mdw(ds)}</h3><p>${hol ? esc(hol) + '・放假' : brk ? '寒假期間' : ''}</p></div>${X}</div>
+    ${evs.length ? evs.map(evLine).join('') : '<div class="empty">這天沒有安排行事</div>'}
+    <div class="mfoot only-admin" style="margin-top:14px"><button class="btn" onclick="openCalEdit(null,'${ds}')">在這天新增班級行事</button></div>`);
+}
+
+/* ---------- 班級行事（總務） ---------- */
+function openCalEdit(id, ds) {
+  const c = id ? S.cal.find(x => x.id === id) : null;
+  const type = c ? c.type : '班級活動';
+  openModal(`<div class="mhead"><div><h3>${c ? '修改' : '新增'}班級行事</h3><p>會顯示在行事曆的「班級行事曆」</p></div>${X}</div>
+    <form onsubmit="saveCal(event,'${c ? esc(c.id) : ''}')">
+      <div class="field"><label>類型</label><div class="kinds">
+        <label><input type="radio" name="ctype" value="班級活動" ${type !== '留課後' ? 'checked' : ''} onchange="calTypeUI()"><span>班級活動</span></label>
+        <label><input type="radio" name="ctype" value="留課後" ${type === '留課後' ? 'checked' : ''} onchange="calTypeUI()"><span>留課後・值班</span></label>
+      </div></div>
+      <div class="row2">
+        <div class="field"><label for="c-date">日期<em>*</em></label><input class="inp" type="date" id="c-date" value="${esc(c ? c.date : (ds || todayStr()))}" min="2026-08-01" max="2027-07-31"></div>
+        <div class="field"><label for="c-end">結束日期</label><input class="inp" type="date" id="c-end" value="${esc(c ? c.end : '')}"><div class="help">單日活動可留空</div></div>
+      </div>
+      <div class="field"><label for="c-title">標題<em class="ct-req">*</em></label><input class="inp" id="c-title" maxlength="80" value="${esc(c ? c.title : '')}" placeholder="例：班親會、寒假班遊"></div>
+      <div class="row2">
+        <div class="field"><label for="c-time">時間</label><input class="inp" id="c-time" maxlength="40" value="${esc(c ? c.time : '')}" placeholder="例：16:00–17:30"></div>
+        <div class="field ct-duty"><label for="c-duty">值班家長座號</label><input class="inp" id="c-duty" maxlength="40" value="${esc(c ? c.duty : '')}" placeholder="例：3、12"><div class="help">多位用「、」隔開，只會顯示座號</div></div>
+      </div>
+      <div class="field"><label for="c-note">備註</label><textarea class="inp" id="c-note" rows="2" maxlength="300" placeholder="例：地點、要準備的東西">${esc(c ? c.note : '')}</textarea></div>
+      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="cbtn2">儲存</button></div>
+    </form>`);
+  calTypeUI();
+}
+function calTypeUI() {
+  const stay = document.querySelector('input[name=ctype]:checked').value === '留課後';
+  document.querySelector('.ct-duty').style.display = stay ? '' : 'none';
+  document.querySelector('.ct-req').style.display = stay ? 'none' : '';
+  $('#c-title').placeholder = stay ? '可留空，預設「段考前留課後」' : '例：班親會、寒假班遊';
+}
+async function saveCal(ev, id) {
+  ev.preventDefault();
+  const type = document.querySelector('input[name=ctype]:checked').value;
+  const row = { id: id || '', type, date: $('#c-date').value, end: $('#c-end').value, title: $('#c-title').value.trim(),
+    time: $('#c-time').value.trim(), duty: type === '留課後' ? $('#c-duty').value.trim() : '', note: $('#c-note').value.trim() };
+  if (!row.date) return toast('請選擇日期');
+  if (row.end && row.end < row.date) return toast('結束日期不能早於開始日期');
+  if (row.end === row.date) row.end = '';
+  if (type !== '留課後' && !row.title) return toast('請填寫標題');
+  const b = $('#cbtn2'); b.disabled = true; b.textContent = '儲存中…';
+  try {
+    const r = await api('saveRow', { table: 'cal', row });
+    if (!r.ok) throw new Error(r.error);
+    closeModal(); toast(id ? '已更新' : '已新增'); await load(true);
+    const mi = CAL_MONTHS.indexOf(row.date.slice(0, 7)); if (mi >= 0) { S.mi = mi; renderCal(); }
+  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; b.textContent = '儲存'; }
+}
+function askDeleteCal(id) {
+  const c = S.cal.find(x => x.id === id); if (!c) return;
+  confirmBox('刪除這筆班級行事？', `${mdw(c.date)}　${esc(calTitle(c))}<br>刪除後無法復原。`, async () => {
+    const r = await api('deleteRow', { table: 'cal', id });
+    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
+    toast('已刪除'); load(true);
+  });
+}
+
+/* ---------- 節日主題（只套用在行事曆區塊） ---------- */
+const CNY_RANGE = { 2027: ['2027-01-28', '2027-02-10'] }; // 小年夜前一週 ～ 大年初五
+function pickTheme() {
+  const q = new URLSearchParams(location.search).get('theme');
+  if (q !== null) return q;
+  const s = todayStr(), mdS = s.slice(5), y = +s.slice(0, 4);
+  if (mdS >= '12-23' && mdS <= '12-25') return 'xmas';
+  if (mdS >= '12-26' || mdS <= '01-03') return 'winter';
+  const c = CNY_RANGE[y]; if (c && s >= c[0] && s <= c[1]) return 'cny';
+  return '';
+}
+const DECO = {
+  xmas: `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="width:100%;height:34px;display:block"><path d="M0 6 Q 62 30 125 6 T 250 6 T 375 6 T 500 6 T 625 6 T 750 6 T 875 6 T 1000 6" stroke="#2F6B3A" stroke-width="3" fill="none"/>${Array.from({ length: 16 }, (_, i) => { const x = 31 + i * 62.5, y = 17 + (i % 2 ? 0 : 1); const col = ['#FFD45C', '#7FD3FF', '#FF8A8A', '#B6F09C'][i % 4]; return `<circle cx="${x}" cy="${y}" r="5" fill="${col}"><animate attributeName="opacity" values="1;.35;1" dur="${1.4 + (i % 3) * .4}s" repeatCount="indefinite"/></circle>`; }).join('')}</svg>`,
+  winter: '',
+  cny: `<svg viewBox="0 0 140 110" style="position:absolute;right:14px;top:0;width:120px;height:94px"><g><path d="M38 0v14" stroke="#FBD775" stroke-width="2"/><ellipse cx="38" cy="36" rx="22" ry="20" fill="#E8212E" stroke="#FBD775" stroke-width="2"/><rect x="28" y="14" width="20" height="5" rx="2" fill="#FBD775"/><rect x="28" y="53" width="20" height="5" rx="2" fill="#FBD775"/><path d="M33 58v14M38 58v18M43 58v14" stroke="#FBD775" stroke-width="2"/><text x="38" y="42" text-anchor="middle" font-size="16" fill="#FBD775" font-family="serif" font-weight="700">福</text><animateTransform attributeName="transform" type="rotate" values="-4 38 0;4 38 0;-4 38 0" dur="3.2s" repeatCount="indefinite"/></g><g><path d="M102 0v24" stroke="#FBD775" stroke-width="2"/><ellipse cx="102" cy="44" rx="18" ry="16" fill="#E8212E" stroke="#FBD775" stroke-width="2"/><rect x="94" y="26" width="16" height="4" rx="2" fill="#FBD775"/><rect x="94" y="58" width="16" height="4" rx="2" fill="#FBD775"/><path d="M98 62v12M102 62v15M106 62v12" stroke="#FBD775" stroke-width="2"/><text x="102" y="49" text-anchor="middle" font-size="13" fill="#FBD775" font-family="serif" font-weight="700">春</text><animateTransform attributeName="transform" type="rotate" values="3 102 0;-3 102 0;3 102 0" dur="2.8s" repeatCount="indefinite"/></g></svg>`
+};
+function applyTheme() {
+  const th = pickTheme();
+  const w = $('#calWrap');
+  w.classList.remove('t-xmas', 't-winter', 't-cny');
+  if (th) w.classList.add('t-' + th);
+  $('#calDeco').innerHTML = DECO[th] || '';
+  const title = { xmas: '🎄 805 行事曆', winter: '❄ 805 行事曆', cny: '<span class="fu"><span>福</span></span>805 行事曆' }[th] || '805 行事曆';
+  const greet = { xmas: 'Merry Christmas・聖誕快樂，願大家平安喜樂', winter: 'Happy New Year・2027 新年快樂', cny: '恭賀新禧・羊年行大運，新春如意' }[th] || '學校行事、班級活動一次看';
+  $('#calTitle').innerHTML = title; $('#calGreet').textContent = greet;
+  w.style.paddingTop = th === 'xmas' ? '40px' : '';
+  startFx(th);
+}
+
+/* 下雪／花瓣動畫 */
+const FX = { raf: 0, parts: [], mode: '', resize: null };
+function startFx(mode) {
+  const cv = $('#fx'); cancelAnimationFrame(FX.raf); FX.parts = []; FX.mode = mode;
+  if (!mode || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { cv.style.display = 'none'; FX.resize = null; return; }
+  cv.style.display = '';
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  FX.resize = () => { const r = $('#calWrap').getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; };
+  FX.resize();
+  if (!FX.bound) { window.addEventListener('resize', () => FX.resize && FX.resize()); FX.bound = true; }
+  const N = mode === 'cny' ? 40 : 90;
+  const mk = init => {
+    const big = Math.random();
+    return { x: Math.random() * cv.width, y: init ? Math.random() * cv.height : -20 * dpr,
+      r: (mode === 'cny' ? 3 + big * 4 : 1.2 + big * 3) * dpr, vy: (mode === 'cny' ? .5 + Math.random() * .7 : .35 + big * 1.1) * dpr,
+      vx: (Math.random() - .5) * .4 * dpr, ph: Math.random() * 600, rot: Math.random() * 6, vr: (Math.random() - .5) * .04,
+      c: mode === 'cny' ? (Math.random() < .55 ? '#F7B6C2' : '#FBD775') : mode === 'winter' ? 'rgba(140,175,210,' + (.45 + big * .4) + ')' : 'rgba(255,255,255,' + (.55 + big * .45) + ')' };
+  };
+  FX.parts = Array.from({ length: N }, () => mk(true));
+  const tick = () => {
+    if (!document.hidden && $('#v-cal').classList.contains('on')) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      FX.parts.forEach((p, i) => {
+        p.y += p.vy; p.x += p.vx + Math.sin((p.y + p.ph) / (40 * dpr)) * .35 * dpr; p.rot += p.vr;
+        if (p.y > cv.height + 20 * dpr) FX.parts[i] = mk(false);
+        ctx.fillStyle = p.c;
+        if (mode === 'cny') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      });
+    }
+    FX.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ---------- 榮譽榜 ---------- */
+const HONOR_CATS = [
+  { c: '一段前15名', t: '第一次段考　前 15 名', kind: 'rank', half: true },
+  { c: '二段前15名', t: '第二次段考　前 15 名', kind: 'rank', half: true },
+  { c: '二段進步獎', t: '第二次段考　最佳進步獎', kind: 'award' },
+  { c: '校外比賽', t: '校外比賽得獎事蹟', kind: 'comp' }
+];
+const HICON = {
+  rank: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
+  award: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  comp: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>'
+};
+function honorActs(h) {
+  return `<span class="only-admin" style="white-space:nowrap"><button class="mini" title="修改" onclick="openHonorEdit('${esc(h.cat)}','${esc(h.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="askDeleteHonor('${esc(h.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>`;
+}
+function renderHonor() {
+  const pending = '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>資料待補</div>';
+  const card = cat => {
+    const rows = (S.honor || []).filter(h => h.cat === cat.c)
+      .sort((a, b) => ((+a.rank || 999) - (+b.rank || 999)) || String(b.date || '').localeCompare(String(a.date || '')));
+    let body;
+    if (!rows.length) body = pending;
+    else if (cat.kind === 'comp') body = `<div class="comp">${rows.map(h => `<div class="comp-item"><div class="acts">${honorActs(h)}</div>
+        ${h.date ? `<div class="cdt">${esc(h.date)}</div>` : ''}<div class="cname">${esc(h.detail)}</div><span class="cwho">${esc(h.student)}</span></div>`).join('')}</div>`;
+    else body = rows.map(h => { const r = +h.rank; return `<div class="hrow"><span class="medal ${r >= 1 && r <= 3 ? 'm' + r : ''}">${esc(h.rank || '★')}</span>
+        <div><div class="who">${esc(h.student)}</div>${h.detail ? `<div class="det">${esc(h.detail)}</div>` : ''}</div>${honorActs(h)}</div>`; }).join('');
+    return `<div class="card hcard"><h3><span class="l"><span class="ic">${HICON[cat.kind]}</span>${cat.t}</span>
+      <button class="btn ghost only-admin" style="padding:5px 12px;font-size:13px" onclick="openHonorEdit('${cat.c}')">＋ 新增</button></h3>${body}</div>`;
+  };
+  $('#honorBody').innerHTML = `<div class="hgrid">${card(HONOR_CATS[0])}${card(HONOR_CATS[1])}</div>
+    <div style="margin-bottom:14px">${card(HONOR_CATS[2])}</div>${card(HONOR_CATS[3])}`;
+}
+function openHonorEdit(catC, id) {
+  const cat = HONOR_CATS.find(x => x.c === catC), h = id ? S.honor.find(x => x.id === id) : null;
+  const inList = h && STUDENTS.includes(h.student);
+  const opts = STUDENTS.map(n => `<option ${h && h.student === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  openModal(`<div class="mhead"><div><h3>${h ? '修改' : '新增'}・${esc(cat.t.replace(/\s+/g, ' '))}</h3><p>同學名字會以「座號＋遮一個字」顯示</p></div>${X}</div>
+    <form onsubmit="saveHonor(event,'${esc(catC)}','${h ? esc(h.id) : ''}')">
+      <div class="row2">
+        ${cat.kind !== 'comp' ? `<div class="field"><label for="h-rank">名次${cat.kind === 'rank' ? '<em>*</em>' : ''}</label><input class="inp num" type="number" min="1" max="99" id="h-rank" value="${esc(h ? h.rank : '')}" placeholder="${cat.kind === 'rank' ? '1–15' : '可留空'}"></div>`
+          : `<div class="field"><label for="h-date">日期</label><input class="inp" id="h-date" maxlength="30" value="${esc(h ? h.date : '')}" placeholder="例：2026/12/13"></div>`}
+        <div class="field"><label for="h-who">同學<em>*</em></label><select class="inp" id="h-who" onchange="$('#h-other').style.display=this.value==='__other'?'':'none'"><option value="">請選擇</option>${opts}<option value="__other" ${h && !inList ? 'selected' : ''}>其他／多位同學（自行填寫）</option></select>
+          <input class="inp" id="h-other" maxlength="80" value="${esc(h && !inList ? h.student : '')}" placeholder="例：3 號、12 號（團體賽）" style="${h && !inList ? '' : 'display:none;'}margin-top:8px"></div>
+      </div>
+      <div class="field"><label for="h-detail">${cat.kind === 'comp' ? '比賽名稱與獎項<em>*</em>' : cat.kind === 'award' ? '說明' : '備註'}</label>
+        <input class="inp" id="h-detail" maxlength="300" value="${esc(h ? h.detail : '')}" placeholder="${cat.kind === 'comp' ? '例：臺北市美術比賽 水彩類 佳作' : cat.kind === 'award' ? '例：進步 12 名' : '可留空'}"></div>
+      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="hbtn">儲存</button></div>
+    </form>`);
+}
+async function saveHonor(ev, catC, id) {
+  ev.preventDefault();
+  const cat = HONOR_CATS.find(x => x.c === catC);
+  const who = $('#h-who').value === '__other' ? $('#h-other').value.trim() : $('#h-who').value;
+  const row = { id: id || '', cat: catC, rank: $('#h-rank') ? $('#h-rank').value.trim() : '', student: who,
+    detail: $('#h-detail').value.trim(), date: $('#h-date') ? $('#h-date').value.trim() : '' };
+  if (cat.kind === 'rank' && !row.rank) return toast('請填寫名次');
+  if (!row.student) return toast('請選擇同學');
+  if (cat.kind === 'comp' && !row.detail) return toast('請填寫比賽名稱與獎項');
+  const b = $('#hbtn'); b.disabled = true; b.textContent = '儲存中…';
+  try {
+    const r = await api('saveRow', { table: 'honor', row });
+    if (!r.ok) throw new Error(r.error);
+    closeModal(); toast(id ? '已更新' : '已新增'); load(true);
+  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; b.textContent = '儲存'; }
+}
+function askDeleteHonor(id) {
+  const h = S.honor.find(x => x.id === id); if (!h) return;
+  confirmBox('刪除這筆榮譽榜資料？', `${esc(h.cat)}　${esc(h.student)}<br>刪除後無法復原。`, async () => {
+    const r = await api('deleteRow', { table: 'honor', id });
+    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
+    toast('已刪除'); load(true);
+  });
+}
+
 /* ---------- 啟動 ---------- */
 (function init() {
   if (DEMO) {
@@ -853,7 +1492,8 @@ function openCopy() {
     $('#demoBar').innerHTML = '目前是<b>預覽模式</b>：資料只存在這台裝置。接上 Google 試算表後才會正式共用。（總務預覽密碼：demo）';
   }
   try { const pw = sessionStorage.getItem('c805pw'); if (pw) { S.pw = pw; document.body.classList.add('admin'); $('#loginLink').textContent = '總務登出'; } } catch (e) {}
-  if (location.hash === '#notice') go('notice');
+  applyTheme(); renderCountdown(); renderCal(); renderHonor();
+  const h = location.hash.slice(1); if (['book', 'notice', 'honor'].includes(h)) go(h);
   load();
   setInterval(() => { if (!document.hidden && !$('#mask').classList.contains('on')) load(true); }, 60000);
 })();
