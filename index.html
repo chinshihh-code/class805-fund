@@ -448,7 +448,7 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 
 <main class="wrap">
   <div class="adminbar">
-    <span>✦ 總務管理模式：可編輯收支、班級行事曆、榮譽榜與段考範圍，並確認匯款入帳</span>
+    <span>✦ 總務管理模式：可新增、修改、刪除收支，並確認匯款入帳</span>
     <button onclick="logout()">登出</button>
   </div>
   <div id="demoBar" class="demo" style="display:none"></div>
@@ -478,9 +478,6 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
               <button class="mbtn" id="mNext" onclick="moveMonth(1)" aria-label="下個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
             <div class="mtabs" id="mTabs"></div>
-            <button class="btn only-admin" onclick="openCalEdit()" style="padding:8px 14px;font-size:14px">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增班級行事
-            </button>
           </div>
           <div class="legend" id="legend">
             <button class="lg" data-f="school" onclick="toggleF('school')"><i style="background:#7E9CC4"></i>學校行事曆</button>
@@ -765,7 +762,6 @@ async function load(quiet) {
     const res = await api(S.pw ? 'adminData' : 'list');
     if (!res.ok) throw new Error(res.error || '讀取失敗');
     S.fund = res.fund || []; S.sponsor = res.sponsor || []; S.notices = res.notices || []; S.info = res.info || {};
-    S.cal = res.cal || []; S.honor = res.honor || [];
     S.loaded = true;
     const t = new Date();
     $('#syncTime').textContent = '更新於 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
@@ -1158,6 +1154,17 @@ const SCHOOL_EVENTS = [
   { d: '2027-01-21', t: '寒假開始' },
   { d: '2027-01-22', t: '改過銷過申請截止' }
 ];
+/* 班級行事（班級活動、段考前留課後值班）：由靜詩提供資料後更新
+   格式：{ date: '2027-01-04', end: '結束日（單日可省略）', type: '留課後' 或 '班級活動', title: '標題', time: '16:00–17:30', duty: '3、12', note: '備註' } */
+const CLASS_EVENTS = [
+  { date: '2026-12-23', type: '班級活動', title: '🎁 聖誕節交換禮物', note: '請同學準備約 $200 元的禮物，於 12/10–12/22 期間帶到學校' }
+];
+/* 第三次段考範圍（空白＝待學校公布） */
+const EXAM_SCOPE = ``;
+/* 榮譽榜：cat 填 '一段前15名'、'二段前15名'、'二段進步獎'、'校外比賽'
+   格式：{ cat: '一段前15名', rank: 1, student: '3 號 石○熹', detail: '備註／比賽名稱與獎項', date: '比賽日期' } */
+const HONOR_DATA = [
+];
 const WD = '日一二三四五六';
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -1167,7 +1174,7 @@ const mdw = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getD
 const md = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
 const KLABEL = { school: '學校', exam: '段考', parent: '親職', class: '班級', stay: '留課後', hol: '放假' };
 
-S.cal = []; S.honor = []; S.calF = { school: true, class: true, stay: true };
+S.cal = CLASS_EVENTS; S.honor = HONOR_DATA; S.calF = { school: true, class: true, stay: true };
 S.mi = Math.max(0, CAL_MONTHS.indexOf(todayStr().slice(0, 7)));
 
 function dutyFmt(s) {
@@ -1209,25 +1216,14 @@ function renderCountdown() {
   }).join('');
   $('#cds').innerHTML = html + `<button class="scope-btn" onclick="openScope()" title="${EXAM_LABEL}範圍">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5h-5A1.5 1.5 0 0 1 4 17V5.5Z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 0 20 17V5.5Z"/></svg>
-      <span>段考範圍<br><small>${(S.info && (S.info['段考範圍'] || '').trim()) ? '點我查看' : '待學校公布'}</small></span></button>`;
+      <span>段考範圍<br><small>${EXAM_SCOPE.trim() ? '點我查看' : '待學校公布'}</small></span></button>`;
 }
 function openScope() {
-  const v = (S.info['段考範圍'] || '').trim();
+  const v = EXAM_SCOPE.trim();
   openModal(`<div class="mhead"><div><h3>${EXAM_LABEL}範圍</h3><p>${mdw(COUNTDOWNS[0].d)}–${md(COUNTDOWNS[0].e)}</p></div>${X}</div>
     ${v ? `<div style="white-space:pre-line;font-size:15px;line-height:1.8;background:var(--line2);border-radius:14px;padding:14px 16px">${esc(v)}</div>`
         : `<div class="pending"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>待學校公布，公布後會更新在這裡</div>`}
-    <div class="only-admin" style="margin-top:16px">
-      <div class="field"><label for="scopeTxt">（總務）編輯段考範圍</label><textarea class="inp" id="scopeTxt" rows="6" placeholder="例：&#10;國文：第 7–12 課&#10;英文：Unit 5–8">${esc(v)}</textarea></div>
-      <div class="mfoot"><button class="btn" id="scopeBtn" onclick="saveScope()">儲存</button></div>
-    </div>`);
-}
-async function saveScope() {
-  const b = $('#scopeBtn'); b.disabled = true;
-  try {
-    const r = await api('saveSetting', { key: '段考範圍', value: $('#scopeTxt').value.trim() });
-    if (!r.ok) throw new Error(r.error);
-    closeModal(); toast('已更新段考範圍'); load(true);
-  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; }
+`);
 }
 
 /* ---------- 月曆 ---------- */
@@ -1259,9 +1255,7 @@ function renderCal() {
   renderAgenda(y, m);
   if (FX.resize) FX.resize();
 }
-function evActs(e) {
-  return e.id ? `<span class="acts only-admin"><button class="mini" title="修改" onclick="event.stopPropagation();openCalEdit('${esc(e.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="event.stopPropagation();askDeleteCal('${esc(e.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>` : '';
-}
+function evActs() { return ''; }
 function evLine(e) {
   const range = e.start !== e.end ? `${md(e.start)}–${md(e.end)}` : '';
   const meta = [range, e.time].filter(Boolean).join('・');
@@ -1288,63 +1282,7 @@ function openDay(ds) {
   const brk = !hol && ds >= BREAK.from && ds <= BREAK.to;
   openModal(`<div class="mhead"><div><h3>${mdw(ds)}</h3><p>${hol ? esc(hol) + '・放假' : brk ? '寒假期間' : ''}</p></div>${X}</div>
     ${evs.length ? evs.map(evLine).join('') : '<div class="empty">這天沒有安排行事</div>'}
-    <div class="mfoot only-admin" style="margin-top:14px"><button class="btn" onclick="openCalEdit(null,'${ds}')">在這天新增班級行事</button></div>`);
-}
-
-/* ---------- 班級行事（總務） ---------- */
-function openCalEdit(id, ds) {
-  const c = id ? S.cal.find(x => x.id === id) : null;
-  const type = c ? c.type : '班級活動';
-  openModal(`<div class="mhead"><div><h3>${c ? '修改' : '新增'}班級行事</h3><p>會顯示在行事曆的「班級行事曆」</p></div>${X}</div>
-    <form onsubmit="saveCal(event,'${c ? esc(c.id) : ''}')">
-      <div class="field"><label>類型</label><div class="kinds">
-        <label><input type="radio" name="ctype" value="班級活動" ${type !== '留課後' ? 'checked' : ''} onchange="calTypeUI()"><span>班級活動</span></label>
-        <label><input type="radio" name="ctype" value="留課後" ${type === '留課後' ? 'checked' : ''} onchange="calTypeUI()"><span>留課後・值班</span></label>
-      </div></div>
-      <div class="row2">
-        <div class="field"><label for="c-date">日期<em>*</em></label><input class="inp" type="date" id="c-date" value="${esc(c ? c.date : (ds || todayStr()))}" min="2026-08-01" max="2027-07-31"></div>
-        <div class="field"><label for="c-end">結束日期</label><input class="inp" type="date" id="c-end" value="${esc(c ? c.end : '')}"><div class="help">單日活動可留空</div></div>
-      </div>
-      <div class="field"><label for="c-title">標題<em class="ct-req">*</em></label><input class="inp" id="c-title" maxlength="80" value="${esc(c ? c.title : '')}" placeholder="例：班親會、寒假班遊"></div>
-      <div class="row2">
-        <div class="field"><label for="c-time">時間</label><input class="inp" id="c-time" maxlength="40" value="${esc(c ? c.time : '')}" placeholder="例：16:00–17:30"></div>
-        <div class="field ct-duty"><label for="c-duty">值班家長座號</label><input class="inp" id="c-duty" maxlength="40" value="${esc(c ? c.duty : '')}" placeholder="例：3、12"><div class="help">多位用「、」隔開，只會顯示座號</div></div>
-      </div>
-      <div class="field"><label for="c-note">備註</label><textarea class="inp" id="c-note" rows="2" maxlength="300" placeholder="例：地點、要準備的東西">${esc(c ? c.note : '')}</textarea></div>
-      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="cbtn2">儲存</button></div>
-    </form>`);
-  calTypeUI();
-}
-function calTypeUI() {
-  const stay = document.querySelector('input[name=ctype]:checked').value === '留課後';
-  document.querySelector('.ct-duty').style.display = stay ? '' : 'none';
-  document.querySelector('.ct-req').style.display = stay ? 'none' : '';
-  $('#c-title').placeholder = stay ? '可留空，預設「段考前留課後」' : '例：班親會、寒假班遊';
-}
-async function saveCal(ev, id) {
-  ev.preventDefault();
-  const type = document.querySelector('input[name=ctype]:checked').value;
-  const row = { id: id || '', type, date: $('#c-date').value, end: $('#c-end').value, title: $('#c-title').value.trim(),
-    time: $('#c-time').value.trim(), duty: type === '留課後' ? $('#c-duty').value.trim() : '', note: $('#c-note').value.trim() };
-  if (!row.date) return toast('請選擇日期');
-  if (row.end && row.end < row.date) return toast('結束日期不能早於開始日期');
-  if (row.end === row.date) row.end = '';
-  if (type !== '留課後' && !row.title) return toast('請填寫標題');
-  const b = $('#cbtn2'); b.disabled = true; b.textContent = '儲存中…';
-  try {
-    const r = await api('saveRow', { table: 'cal', row });
-    if (!r.ok) throw new Error(r.error);
-    closeModal(); toast(id ? '已更新' : '已新增'); await load(true);
-    const mi = CAL_MONTHS.indexOf(row.date.slice(0, 7)); if (mi >= 0) { S.mi = mi; renderCal(); }
-  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; b.textContent = '儲存'; }
-}
-function askDeleteCal(id) {
-  const c = S.cal.find(x => x.id === id); if (!c) return;
-  confirmBox('刪除這筆班級行事？', `${mdw(c.date)}　${esc(calTitle(c))}<br>刪除後無法復原。`, async () => {
-    const r = await api('deleteRow', { table: 'cal', id });
-    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
-    toast('已刪除'); load(true);
-  });
+`);
 }
 
 /* ---------- 節日主題（只套用在行事曆區塊） ---------- */
@@ -1423,9 +1361,7 @@ const HICON = {
   award: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
   comp: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>'
 };
-function honorActs(h) {
-  return `<span class="only-admin" style="white-space:nowrap"><button class="mini" title="修改" onclick="openHonorEdit('${esc(h.cat)}','${esc(h.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="askDeleteHonor('${esc(h.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>`;
-}
+function honorActs() { return ''; }
 function renderHonor() {
   const pending = '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>資料待補</div>';
   const card = cat => {
@@ -1438,51 +1374,10 @@ function renderHonor() {
     else body = rows.map(h => { const r = +h.rank; return `<div class="hrow"><span class="medal ${r >= 1 && r <= 3 ? 'm' + r : ''}">${esc(h.rank || '★')}</span>
         <div><div class="who">${esc(h.student)}</div>${h.detail ? `<div class="det">${esc(h.detail)}</div>` : ''}</div>${honorActs(h)}</div>`; }).join('');
     return `<div class="card hcard"><h3><span class="l"><span class="ic">${HICON[cat.kind]}</span>${cat.t}</span>
-      <button class="btn ghost only-admin" style="padding:5px 12px;font-size:13px" onclick="openHonorEdit('${cat.c}')">＋ 新增</button></h3>${body}</div>`;
+</h3>${body}</div>`;
   };
   $('#honorBody').innerHTML = `<div class="hgrid">${card(HONOR_CATS[0])}${card(HONOR_CATS[1])}</div>
     <div style="margin-bottom:14px">${card(HONOR_CATS[2])}</div>${card(HONOR_CATS[3])}`;
-}
-function openHonorEdit(catC, id) {
-  const cat = HONOR_CATS.find(x => x.c === catC), h = id ? S.honor.find(x => x.id === id) : null;
-  const inList = h && STUDENTS.includes(h.student);
-  const opts = STUDENTS.map(n => `<option ${h && h.student === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  openModal(`<div class="mhead"><div><h3>${h ? '修改' : '新增'}・${esc(cat.t.replace(/\s+/g, ' '))}</h3><p>同學名字會以「座號＋遮一個字」顯示</p></div>${X}</div>
-    <form onsubmit="saveHonor(event,'${esc(catC)}','${h ? esc(h.id) : ''}')">
-      <div class="row2">
-        ${cat.kind !== 'comp' ? `<div class="field"><label for="h-rank">名次${cat.kind === 'rank' ? '<em>*</em>' : ''}</label><input class="inp num" type="number" min="1" max="99" id="h-rank" value="${esc(h ? h.rank : '')}" placeholder="${cat.kind === 'rank' ? '1–15' : '可留空'}"></div>`
-          : `<div class="field"><label for="h-date">日期</label><input class="inp" id="h-date" maxlength="30" value="${esc(h ? h.date : '')}" placeholder="例：2026/12/13"></div>`}
-        <div class="field"><label for="h-who">同學<em>*</em></label><select class="inp" id="h-who" onchange="$('#h-other').style.display=this.value==='__other'?'':'none'"><option value="">請選擇</option>${opts}<option value="__other" ${h && !inList ? 'selected' : ''}>其他／多位同學（自行填寫）</option></select>
-          <input class="inp" id="h-other" maxlength="80" value="${esc(h && !inList ? h.student : '')}" placeholder="例：3 號、12 號（團體賽）" style="${h && !inList ? '' : 'display:none;'}margin-top:8px"></div>
-      </div>
-      <div class="field"><label for="h-detail">${cat.kind === 'comp' ? '比賽名稱與獎項<em>*</em>' : cat.kind === 'award' ? '說明' : '備註'}</label>
-        <input class="inp" id="h-detail" maxlength="300" value="${esc(h ? h.detail : '')}" placeholder="${cat.kind === 'comp' ? '例：臺北市美術比賽 水彩類 佳作' : cat.kind === 'award' ? '例：進步 12 名' : '可留空'}"></div>
-      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="hbtn">儲存</button></div>
-    </form>`);
-}
-async function saveHonor(ev, catC, id) {
-  ev.preventDefault();
-  const cat = HONOR_CATS.find(x => x.c === catC);
-  const who = $('#h-who').value === '__other' ? $('#h-other').value.trim() : $('#h-who').value;
-  const row = { id: id || '', cat: catC, rank: $('#h-rank') ? $('#h-rank').value.trim() : '', student: who,
-    detail: $('#h-detail').value.trim(), date: $('#h-date') ? $('#h-date').value.trim() : '' };
-  if (cat.kind === 'rank' && !row.rank) return toast('請填寫名次');
-  if (!row.student) return toast('請選擇同學');
-  if (cat.kind === 'comp' && !row.detail) return toast('請填寫比賽名稱與獎項');
-  const b = $('#hbtn'); b.disabled = true; b.textContent = '儲存中…';
-  try {
-    const r = await api('saveRow', { table: 'honor', row });
-    if (!r.ok) throw new Error(r.error);
-    closeModal(); toast(id ? '已更新' : '已新增'); load(true);
-  } catch (e) { toast(e.message || '儲存失敗'); b.disabled = false; b.textContent = '儲存'; }
-}
-function askDeleteHonor(id) {
-  const h = S.honor.find(x => x.id === id); if (!h) return;
-  confirmBox('刪除這筆榮譽榜資料？', `${esc(h.cat)}　${esc(h.student)}<br>刪除後無法復原。`, async () => {
-    const r = await api('deleteRow', { table: 'honor', id });
-    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
-    toast('已刪除'); load(true);
-  });
 }
 
 /* ---------- 啟動 ---------- */
