@@ -683,26 +683,7 @@ const STUDENTS = ["1 號 丁○婷", "2 號 丁○文", "3 號 石○熹", "4 �
 
 /* ---------- 723 歷史帳目（唯讀） ---------- */
 const H723 = {
-  summary: [
-    ['一般班費（含8上開學代收）', 58653, 164700, 223353, 145954, 77399],
-    ['家長贊助專款', 7637, 47500, 55137, 44939, 10198]
-  ],
-  fund: [
-    ['06/29','期初結餘','6/29結餘',58653,0,58653,'七年級結轉'],
-    ['8上期初','班費收入','8上班費 (4,700元 × 33人)',155100,0,213753,'全班33人繳交'],
-    ['8上期初','代收代付專款','校園美化基金 (300元 × 32人)',9600,0,223353,'代收款項，10/27已全數繳交'],
-    ['09/01','班級與活動支出','教室清潔及用品',0,5674,217679,'開學環境整理用品'],
-    ['09/01','班級與活動支出','聯絡簿',0,726,216953,'全班聯絡簿採購'],
-    ['09/18','書籍與講義費','翰林英語',0,5148,211805,'英語科教材/講義'],
-    ['09/21','書籍與講義費','箋城書局',0,3396,208409,'參考書/講義費'],
-    ['09/21','考卷與影印費','康寧印刷',0,23595,184814,'各科試卷/講義印製費'],
-    ['09/22','書籍與講義費','長谷書局',0,26658,158156,'參考書/講義費'],
-    ['09/22','書籍與講義費','擎華書局',0,58215,99941,'參考書/講義費'],
-    ['09/30','班級與活動支出','家政、生科材料費',0,1277,98664,'藝能科實作材料'],
-    ['09/30','班級與活動支出','教師節禮盒',0,9420,89244,'敬師活動支出'],
-    ['10/05','考卷與影印費','影印費',0,2245,86999,'班級日常講義/考卷影印'],
-    ['10/27','代收代付專款','校園美化基金繳交',0,9600,77399,'與期初代收 9,600 元相抵']
-  ],
+  fundEnd: 58653, // 七年級班費期末結餘（6/29）
   sponsor: [
     ['七下期初','期初結餘','七上結餘轉入',7637,0,7637,'七上贊助款結轉'],
     ['七下期間','贊助收入','七下贊助收入',30500,0,38137,'家長贊助款項'],
@@ -876,9 +857,10 @@ function renderFlow() {
   $('#flow').innerHTML = `
     <div class="flow-row"><span>723 班費結轉</span><b class="num">${money(f.open)}</b></div>
     <div class="flow-row"><span>723 贊助款結轉</span><b class="num">${money(s.open)}</b></div>
+    <div class="flow-row" style="background:var(--accent-soft)"><span>723 結餘合計</span><b class="num">${money(f.open + s.open)}</b></div>
     <div class="flow-row"><span>805 本學期新增收入</span><b class="num in">+${money(f.newInc + s.newInc)}</b></div>
     <div class="flow-row"><span>805 本學期支出</span><b class="num out">−${money(f.exp + s.exp)}</b></div>
-    <div style="font-size:12px;color:var(--muted);margin-top:2px">七年級完整帳目請點右上角「723 歷史帳目」</div>`;
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">七年級結餘明細請點右上角「723 歷史帳目」</div>`;
 }
 
 function chipCls(c) { return 'c-' + String(c || '').slice(0, 2); }
@@ -1137,13 +1119,15 @@ function histTable(rows) {
     `</tbody><tfoot><tr><td colspan="3">合計</td><td class="r num in">${fmt(ti)}</td><td class="r num out">${fmt(te)}</td><td class="r num">${fmt(ti - te)}</td><td></td></tr></tfoot></table></div>`;
 }
 function openHistory() {
-  openModal(`<div class="mhead"><div><h3>723 歷史帳目</h3><p>七年級完整收支紀錄（唯讀），期末結餘已結轉至 805</p></div>${X}</div>
-    <div class="hist-h">結轉總覽</div>
-    <div class="tscroll"><table class="ht"><thead><tr><th>帳戶</th><th class="r">期初</th><th class="r">新增收入</th><th class="r">總可用</th><th class="r">總支出</th><th class="r">期末結餘</th></tr></thead><tbody>
-    ${H723.summary.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td class="r num ${i === 4 ? '' : ''}" ${i === 4 ? 'style="font-weight:700"' : ''}>${fmt(v)}</td>`).join('')}</tr>`).join('')}
-    </tbody></table></div>
-    <div class="hist-h"><i style="width:8px;height:8px;border-radius:50%;background:var(--fund);display:inline-block"></i>723 一般班費</div>${histTable(H723.fund)}
-    <div class="hist-h"><i style="width:8px;height:8px;border-radius:50%;background:var(--spon);display:inline-block"></i>723 家長贊助專款</div>${histTable(H723.sponsor)}`, true);
+  const sp = H723.sponsor[H723.sponsor.length - 1][5], total = H723.fundEnd + sp;
+  openModal(`<div class="mhead"><div><h3>723 歷史帳目</h3><p>七年級期末結餘（唯讀），已全數結轉至 805</p></div>${X}</div>
+    <div class="hist-h">723 期末結餘</div>
+    <div class="tscroll"><table class="ht" style="min-width:0"><tbody>
+      <tr><td><i style="width:8px;height:8px;border-radius:50%;background:var(--fund);display:inline-block;margin-right:6px"></i>一般班費（6/29 結餘）</td><td class="r num">${fmt(H723.fundEnd)}</td></tr>
+      <tr><td><i style="width:8px;height:8px;border-radius:50%;background:var(--spon);display:inline-block;margin-right:6px"></i>家長贊助專款</td><td class="r num">${fmt(sp)}</td></tr>
+    </tbody><tfoot><tr><td>723 結餘合計</td><td class="r num">${fmt(total)}</td></tr></tfoot></table></div>
+    <div class="hist-h"><i style="width:8px;height:8px;border-radius:50%;background:var(--spon);display:inline-block"></i>723 家長贊助專款明細</div>${histTable(H723.sponsor)}
+    <div style="font-size:12.5px;color:var(--muted);margin-top:12px">八上開始的班費收支（含 8上班費、校園美化基金與 9 月起的支出）都記在 805「班級帳本」。</div>`, true);
 }
 /* 10 月影印附表 */
 function openCopy() {
