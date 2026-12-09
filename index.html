@@ -307,7 +307,12 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .dots{display:none;gap:3px;margin-top:auto;flex-wrap:wrap}
 .dots i{width:6px;height:6px;border-radius:50%;display:block;border:0}
 .dots i.k-school{background:#7E9CC4}.dots i.k-exam{background:#D9693E}.dots i.k-parent{background:#A491C7}
-.dots i.k-class{background:var(--accent)}.dots i.k-stay{background:#5F9B78}
+.dots i.k-class{background:var(--accent)}.dots i.k-stay{background:#5F9B78}.dots i.k-mine{background:#B0679A}
+.k-mine{background:#F7E7F1;color:#8E3F72;border-color:#C27BAA!important}
+.mine-btn{border:1.5px solid #C27BAA;background:#fff;color:#8E3F72;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.mine-btn:hover{background:#F7E7F1;transform:translateY(-1px)}
+.mine-tip{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#8E3F72;background:#F7E7F1;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+@media (max-width:640px){.mine-btn{padding:6px 11px;font-size:13px}}
 /* 本月行事列表 */
 .agenda{margin-top:18px}
 .agenda h3{font-family:var(--serif);font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
@@ -488,12 +493,14 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
               <button class="mbtn" id="mNext" onclick="moveMonth(1)" aria-label="下個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
             <div class="mtabs" id="mTabs"></div>
+            <button class="mine-btn" onclick="openMine()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>我的記事</button>
           </div>
           <div class="filters" id="legend">
             <span class="flabel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4 15a2 2 0 0 1 3.4-2L9 15"/></svg>點選切換顯示</span>
             <button class="fchip" data-f="school" style="--c:#4F72A3;--s:#E8EEF6" onclick="toggleF('school')" aria-pressed="true"><span class="ck"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>學校行事</button>
             <button class="fchip" data-f="class" style="--c:#B9643E;--s:#FBE9DE" onclick="toggleF('class')" aria-pressed="true"><span class="ck"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>班級活動</button>
             <button class="fchip" data-f="stay" style="--c:#3F7D5C;--s:#E1EFE6" onclick="toggleF('stay')" aria-pressed="true"><span class="ck"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>留課後・值班</button>
+            <button class="fchip" data-f="mine" style="--c:#8E3F72;--s:#F7E7F1" onclick="toggleF('mine')" aria-pressed="true"><span class="ck"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>我的記事</button>
           </div>
           <div class="legend">
             <span class="ltitle">圖例</span>
@@ -1178,6 +1185,21 @@ const EXAM_SCOPE = ``;
 /* 榮譽榜：cat 填 '一段前15名'、'二段前15名'、'二段進步獎'、'校外比賽'
    格式：{ cat: '一段前15名', rank: 1, student: '3 號 石○熹', detail: '備註／比賽名稱與獎項', date: '比賽日期' } */
 const HONOR_DATA = [
+  { cat: '二段前15名', rank: 1, student: '16 號 蔡○洮' },
+  { cat: '二段前15名', rank: 2, student: '25 號 邵○為' },
+  { cat: '二段前15名', rank: 3, student: '24 號 孟○恩' },
+  { cat: '二段前15名', rank: 4, student: '4 號 李○萱' },
+  { cat: '二段前15名', rank: 5, student: '17 號 饒○晴' },
+  { cat: '二段前15名', rank: 6, student: '14 號 廖○瑄' },
+  { cat: '二段前15名', rank: 7, student: '35 號 蔡○達' },
+  { cat: '二段前15名', rank: 8, student: '34 號 劉○銘' },
+  { cat: '二段前15名', rank: 9, student: '10 號 許○甯' },
+  { cat: '二段前15名', rank: 10, student: '27 號 徐○翔' },
+  { cat: '二段前15名', rank: 11, student: '36 號 蕭○恩' },
+  { cat: '二段前15名', rank: 12, student: '28 號 徐○鈞' },
+  { cat: '二段前15名', rank: 13, student: '29 號 張○澤' },
+  { cat: '二段前15名', rank: 14, student: '15 號 劉○綺' },
+  { cat: '二段前15名', rank: 15, student: '23 號 周○均' },
 ];
 const WD = '日一二三四五六';
 const pad = n => String(n).padStart(2, '0');
@@ -1186,9 +1208,14 @@ const parseD = s => { const [y, m, d] = String(s).split('-').map(Number); return
 const todayStr = () => ymd(new Date());
 const mdw = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; };
 const md = s => { const d = parseD(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
-const KLABEL = { school: '學校', exam: '段考', parent: '親職', class: '班級', stay: '留課後', hol: '放假' };
+const KLABEL = { school: '學校', exam: '段考', parent: '親職', class: '班級', stay: '留課後', hol: '放假', mine: '我的' };
+/* 我的記事：只存在這支手機的瀏覽器（localStorage），不會上傳 */
+const MINE_KEY = 'c805_mine_v1';
+function mineLoad() { try { const v = JSON.parse(localStorage.getItem(MINE_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function mineSave(list) { try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+S.mine = mineLoad();
 
-S.cal = CLASS_EVENTS; S.honor = HONOR_DATA; S.calF = { school: true, class: true, stay: true };
+S.cal = CLASS_EVENTS; S.honor = HONOR_DATA; S.calF = { school: false, class: true, stay: true, mine: true };
 S.mi = Math.max(0, CAL_MONTHS.indexOf(todayStr().slice(0, 7)));
 
 function dutyFmt(s) {
@@ -1201,7 +1228,8 @@ function calTitle(c) {
 }
 function eventsOn(ds, all) {
   const out = [];
-  if (all || S.calF.school) SCHOOL_EVENTS.forEach(e => {
+  SCHOOL_EVENTS.forEach(e => {
+    if (!all && !S.calF.school && e.k !== 'exam') return;
     if (ds >= e.d && ds <= (e.e || e.d)) out.push({ k: e.k || 'school', t: e.t, time: e.time || '', start: e.d, end: e.e || e.d });
   });
   (S.cal || []).forEach(c => {
@@ -1210,7 +1238,11 @@ function eventsOn(ds, all) {
     const end = c.end || c.date;
     if (ds >= c.date && ds <= end) out.push({ k, t: calTitle(c), time: c.time || '', start: c.date, end, note: c.note || '', id: c.id });
   });
-  const rank = { exam: 0, stay: 1, class: 2, school: 3, parent: 4 };
+  if (all || S.calF.mine) S.mine.forEach(m => {
+    const end = m.end || m.date;
+    if (ds >= m.date && ds <= end) out.push({ k: 'mine', t: m.title, time: m.time || '', start: m.date, end, note: m.note || '', mid: m.id });
+  });
+  const rank = { exam: 0, stay: 1, class: 2, mine: 2.5, school: 3, parent: 4 };
   return out.sort((a, b) => rank[a.k] - rank[b.k]);
 }
 
@@ -1269,7 +1301,10 @@ function renderCal() {
   renderAgenda(y, m);
   if (FX.resize) FX.resize();
 }
-function evActs() { return ''; }
+function evActs(e) {
+  if (!e.mid) return '';
+  return `<span class="acts"><button class="mini" title="修改" onclick="event.stopPropagation();openMine('${esc(e.mid)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="event.stopPropagation();askDeleteMine('${esc(e.mid)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>`;
+}
 function evLine(e) {
   const range = e.start !== e.end ? `${md(e.start)}–${md(e.end)}` : '';
   const meta = [range, e.time].filter(Boolean).join('・');
@@ -1296,7 +1331,49 @@ function openDay(ds) {
   const brk = !hol && ds >= BREAK.from && ds <= BREAK.to;
   openModal(`<div class="mhead"><div><h3>${mdw(ds)}</h3><p>${hol ? esc(hol) + '・放假' : brk ? '寒假期間' : ''}</p></div>${X}</div>
     ${evs.length ? evs.map(evLine).join('') : '<div class="empty">這天沒有安排行事</div>'}
-`);
+    <div class="mfoot" style="margin-top:14px"><button class="mine-btn" onclick="openMine(null,'${ds}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>在這天新增我的記事</button></div>`);
+}
+function openMine(id, ds) {
+  const m = id ? S.mine.find(x => x.id === id) : null;
+  openModal(`<div class="mhead"><div><h3>${m ? '修改' : '新增'}我的記事</h3><p>例如：補習、看牙醫、要繳的費用</p></div>${X}</div>
+    <div class="mine-tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span>只會存在<b>這支手機的瀏覽器</b>，其他家長看不到，也不會公布在班級行事曆。換手機、換瀏覽器或清除瀏覽資料後會不見。</span></div>
+    <form onsubmit="saveMine(event,'${m ? esc(m.id) : ''}')">
+      <div class="row2">
+        <div class="field"><label for="m-date">日期<em>*</em></label><input class="inp" type="date" id="m-date" value="${esc(m ? m.date : (ds || todayStr()))}"></div>
+        <div class="field"><label for="m-end">結束日期</label><input class="inp" type="date" id="m-end" value="${esc(m ? (m.end || '') : '')}"><div class="help">單日可留空</div></div>
+      </div>
+      <div class="field"><label for="m-title">內容<em>*</em></label><input class="inp" id="m-title" maxlength="60" value="${esc(m ? m.title : '')}" placeholder="例：數學補習、牙醫回診"></div>
+      <div class="row2">
+        <div class="field"><label for="m-time">時間</label><input class="inp" id="m-time" maxlength="30" value="${esc(m ? (m.time || '') : '')}" placeholder="例：19:00"></div>
+        <div class="field"><label for="m-note">備註</label><input class="inp" id="m-note" maxlength="120" value="${esc(m ? (m.note || '') : '')}" placeholder="可留空"></div>
+      </div>
+      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" style="background:#8E3F72">儲存</button></div>
+    </form>`);
+  setTimeout(() => { const t = $('#m-title'); if (t && !m) t.focus(); }, 60);
+}
+function saveMine(ev, id) {
+  ev.preventDefault();
+  const row = { id: id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    date: $('#m-date').value, end: $('#m-end').value, title: $('#m-title').value.trim(), time: $('#m-time').value.trim(), note: $('#m-note').value.trim() };
+  if (!row.date) return toast('請選擇日期');
+  if (!row.title) return toast('請填寫內容');
+  if (row.end && row.end < row.date) return toast('結束日期不能早於開始日期');
+  if (row.end === row.date) row.end = '';
+  const list = mineLoad(), i = list.findIndex(x => x.id === row.id);
+  if (i >= 0) list[i] = row; else list.push(row);
+  if (!mineSave(list)) return toast('這個瀏覽器無法儲存記事（可能是無痕模式）');
+  S.mine = list; S.calF.mine = true;
+  closeModal(); toast(id ? '已更新我的記事' : '已新增我的記事');
+  const mi = CAL_MONTHS.indexOf(row.date.slice(0, 7)); if (mi >= 0) S.mi = mi;
+  renderCal();
+}
+function askDeleteMine(id) {
+  const m = S.mine.find(x => x.id === id); if (!m) return;
+  confirmBox('刪除這筆我的記事？', `${mdw(m.date)}　${esc(m.title)}`, async () => {
+    const list = mineLoad().filter(x => x.id !== id); mineSave(list); S.mine = list;
+    closeModal(); toast('已刪除'); renderCal();
+  });
 }
 
 /* ---------- 節日主題（只套用在行事曆區塊） ---------- */
