@@ -378,6 +378,868 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
    （留空 = 預覽模式，資料只存在自己這台裝置）
    ========================================================= */
 const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbyL1k9ixV464gb87aE7vTYbr5YR2dU7LT1cQCMyXiNcwqtZkWQerdOc5pwZfJnHvl-k/exec'
+};
+
+const STUDENTS = ["1 號 丁○婷", "2 號 丁○文", "3 號 石○熹", "4 號 李○萱", "5 號 林○淇", "6 號 邱○捷", "7 號 洪○芛", "8 號 徐○萱", "9 號 張○安", "10 號 許○甯", "11 號 陳○縈", "12 號 黃○年", "13 號 楊○晴", "14 號 廖○瑄", "15 號 劉○綺", "16 號 蔡○洮", "17 號 饒○晴", "21 號 吳○緯", "23 號 周○均", "24 號 孟○恩", "25 號 邵○為", "26 號 柯○羽", "27 號 徐○翔", "28 號 徐○鈞", "29 號 張○澤", "30 號 張○澤", "31 號 許○昕", "32 號 彭○家", "33 號 楊○濬", "34 號 劉○銘", "35 號 蔡○達", "36 號 蕭○恩", "37 號 簡○廷"];
+
+/* ---------- 723 歷史帳目（唯讀） ---------- */
+const H723 = {
+  summary: [
+    ['一般班費（含8上開學代收）', 58653, 164700, 223353, 145954, 77399],
+    ['家長贊助專款', 7637, 47500, 55137, 44939, 10198]
+  ],
+  fund: [
+    ['06/29','期初結餘','6/29結餘',58653,0,58653,'七年級結轉'],
+    ['8上期初','班費收入','8上班費 (4,700元 × 33人)',155100,0,213753,'全班33人繳交'],
+    ['8上期初','代收代付專款','校園美化基金 (300元 × 32人)',9600,0,223353,'代收款項，10/27已全數繳交'],
+    ['09/01','班級與活動支出','教室清潔及用品',0,5674,217679,'開學環境整理用品'],
+    ['09/01','班級與活動支出','聯絡簿',0,726,216953,'全班聯絡簿採購'],
+    ['09/18','書籍與講義費','翰林英語',0,5148,211805,'英語科教材/講義'],
+    ['09/21','書籍與講義費','箋城書局',0,3396,208409,'參考書/講義費'],
+    ['09/21','考卷與影印費','康寧印刷',0,23595,184814,'各科試卷/講義印製費'],
+    ['09/22','書籍與講義費','長谷書局',0,26658,158156,'參考書/講義費'],
+    ['09/22','書籍與講義費','擎華書局',0,58215,99941,'參考書/講義費'],
+    ['09/30','班級與活動支出','家政、生科材料費',0,1277,98664,'藝能科實作材料'],
+    ['09/30','班級與活動支出','教師節禮盒',0,9420,89244,'敬師活動支出'],
+    ['10/05','考卷與影印費','影印費',0,2245,86999,'班級日常講義/考卷影印'],
+    ['10/27','代收代付專款','校園美化基金繳交',0,9600,77399,'與期初代收 9,600 元相抵']
+  ],
+  sponsor: [
+    ['七下期初','期初結餘','七上結餘轉入',7637,0,7637,'七上贊助款結轉'],
+    ['七下期間','贊助收入','七下贊助收入',30500,0,38137,'家長贊助款項'],
+    ['七下期間','段考鼓勵點心','一段點心',0,13969,24168,'第一次段考全班鼓勵點心'],
+    ['七下期間','段考鼓勵點心','二段點心',0,12872,11296,'第二次段考全班鼓勵點心'],
+    ['七下期間','贊助收入','七下新增贊助',17000,0,28296,'家長追加贊助款項'],
+    ['七下期間','段考鼓勵點心','三段點心',0,18098,10198,'第三次段考全班鼓勵點心']
+  ]
+};
+/* ---------- 10 月影印附表（唯讀） ---------- */
+const COPY10 = [
+  ['國文','鄒雅慧',11,347,759,'含 B4/A4/A3 試卷與講義'],
+  ['英文','連芝儀',3,88,186,'B4 試卷與裁切學習單'],
+  ['公民','黃品喬',1,33,93,'A4 講義含訂釘'],
+  ['表藝','陳庭芊',3,99,80,'A4 學習單'],
+  ['台語','馮凌莉',2,66,80,'A4 講義'],
+  ['歷史','范揚浩、許舒婷',3,66,79,'A4 試卷與補印'],
+  ['音樂','陳盈臻',1,33,53,'B4 樂譜/講義'],
+  ['輔導','鄭玉珠',1,33,33,'A3 學習單'],
+  ['視藝','賴華偉',1,35,28,'B4 學習單']
+];
+
+const CATS = {
+  fund: { income: ['班費收入','代收代付專款','期初結餘','其他收入'], expense: ['書籍與講義費','考卷與影印費','班級與活動支出','代收代付專款','其他支出'] },
+  sponsor: { income: ['贊助收入','期初結餘','其他收入'], expense: ['段考鼓勵點心','班級與活動支出','其他支出'] }
+};
+const CAT_COLOR = {'書籍與講義費':'#8B7BB8','考卷與影印費':'#6E93BD','班級與活動支出':'#D47F57','段考鼓勵點心':'#C99536','代收代付專款':'#A8957F','其他支出':'#B8AA9C'};
+
+/* ---------- 狀態 ---------- */
+const S = { fund: [], sponsor: [], notices: [], info: {}, acc: 'fund', nf: 'all', pw: null, loaded: false };
+const DEMO = !CONFIG.API_URL;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(Number(n) || 0).toLocaleString('zh-TW');
+const money = n => '$' + fmt(n);
+
+/* ---------- API ---------- */
+async function api(action, data = {}) {
+  if (DEMO) return demoApi(action, data);
+  if (action === 'list') {
+    const r = await fetch(CONFIG.API_URL + '?t=' + Date.now());
+    return r.json();
+  }
+  const r = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action, password: S.pw }, data))
+  });
+  return r.json();
+}
+
+/* 預覽模式：模擬後端，資料存在 localStorage */
+function demoSeed() {
+  const id = () => Math.random().toString(36).slice(2, 10);
+  return {
+    fund: [
+      { id: id(), date: '8上結轉', category: '期初結餘', desc: '承接 723 班費期末結餘', income: 77399, expense: 0, note: '自動連動 723 班費明細結餘' },
+      { id: id(), date: '11/06', category: '考卷與影印費', desc: '10月份影印中心費用 (轉帳)', income: 0, expense: 1391, note: '10/1-10/30 各科試卷講義影印（轉帳）' },
+      { id: id(), date: '11/25', category: '班級與活動支出', desc: '機器人材料費 (33份 × 250元)', income: 0, expense: 8250, note: '免用統一發票收據（台照／合作社）' },
+      { id: id(), date: '8上校慶', category: '班級與活動支出', desc: '805校慶同樂 Pizza餐與UG飲料', income: 0, expense: 12390, note: '12盒大Pizza+12組點心 $10,860 + UG飲料34杯×$45 = $1,530' },
+      { id: id(), date: '11/27', category: '班級與活動支出', desc: '聯絡簿採購 (33本 × 22元)', income: 0, expense: 726, note: '聯絡簿33本，每本22元' }
+    ],
+    sponsor: [
+      { id: id(), date: '8上結轉', category: '期初結餘', desc: '承接 723 贊助專款期末結餘', income: 10198, expense: 0, note: '自動連動 723 贊助款明細結餘' }
+    ],
+    notices: [],
+    info: { '匯款資訊': '兆豐銀行（017）敦化分行\n帳號：210-10370341\n戶名：黃瀞嬅', '公告': '' }
+  };
+}
+function demoLoad() { try { return JSON.parse(localStorage.getItem('c805demo')) || demoSeed(); } catch (e) { return demoSeed(); } }
+function demoSave(d) { try { localStorage.setItem('c805demo', JSON.stringify(d)); } catch (e) {} }
+async function demoApi(action, b) {
+  await new Promise(r => setTimeout(r, 220));
+  const d = demoLoad();
+  const needAdmin = ['login','adminData','saveEntry','deleteEntry','setNoticeStatus','deleteNotice'];
+  if (needAdmin.includes(action) && S.pw !== 'demo' && b.password !== 'demo') return { ok: false, error: '密碼錯誤（預覽密碼：demo）' };
+  const pub = admin => ({ ok: true, fund: d.fund, sponsor: d.sponsor, info: d.info,
+    notices: d.notices.map(n => { const o = Object.assign({}, n); if (!admin) delete o.payer; return o; }) });
+  switch (action) {
+    case 'list': return pub(false);
+    case 'adminData': return pub(true);
+    case 'login': return { ok: true };
+    case 'addNotice': d.notices.push(Object.assign({ id: Math.random().toString(36).slice(2), createdAt: new Date().toISOString(), status: '待確認' }, b)); break;
+    case 'saveEntry': {
+      const L = d[b.account];
+      if (b.entry.id) { const i = L.findIndex(x => x.id === b.entry.id); if (i >= 0) L[i] = b.entry; }
+      else L.push(Object.assign({}, b.entry, { id: Math.random().toString(36).slice(2) }));
+      break;
+    }
+    case 'deleteEntry': d[b.account] = d[b.account].filter(x => x.id !== b.id); break;
+    case 'setNoticeStatus': d.notices.forEach(n => { if (n.id === b.id) n.status = b.status; }); break;
+    case 'deleteNotice': d.notices = d.notices.filter(n => n.id !== b.id); break;
+  }
+  demoSave(d);
+  return { ok: true };
+}
+
+/* ---------- 載入 ---------- */
+async function load(quiet) {
+  try {
+    const res = await api(S.pw ? 'adminData' : 'list');
+    if (!res.ok) throw new Error(res.error || '讀取失敗');
+    S.fund = res.fund || []; S.sponsor = res.sponsor || []; S.notices = res.notices || []; S.info = res.info || {};
+    S.loaded = true;
+    const t = new Date();
+    $('#syncTime').textContent = '更新於 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    render();
+  } catch (e) {
+    if (S.pw && /密碼/.test(e.message)) { logout(true); toast('登入已失效，請重新登入'); return; }
+    $('#syncTime').textContent = '暫時無法連線';
+    if (!quiet) toast('資料讀取失敗，請稍後重新整理');
+  }
+}
+
+function totals(L) {
+  let inc = 0, exp = 0, open = 0;
+  L.forEach(e => { inc += +e.income || 0; exp += +e.expense || 0; if (e.category === '期初結餘') open += +e.income || 0; });
+  return { inc, exp, bal: inc - exp, open, newInc: inc - open };
+}
+
+/* ---------- 繪製 ---------- */
+function render() { renderStats(); renderCats(); renderFlow(); renderLedger(); renderNotices(); renderInfo(); }
+
+function renderStats() {
+  const f = totals(S.fund), s = totals(S.sponsor);
+  const card = (cls, color, label, t) => {
+    const rate = t.inc ? Math.min(100, t.exp / t.inc * 100) : 0;
+    return `<div class="card stat">
+      <div class="lbl"><i style="background:${color}"></i>${label}結餘</div>
+      <div class="val num"><small>$</small>${fmt(t.bal)}</div>
+      <div class="meter"><b style="width:${rate.toFixed(1)}%;background:${color}"></b></div>
+      <div class="sub num"><span class="nw">已動支 ${rate.toFixed(1)}%</span><span class="sep">　・　</span><span class="nw">支出 ${money(t.exp)}</span></div>
+    </div>`;
+  };
+  $('#stats').innerHTML =
+    card('', 'var(--fund)', '一般班費', f) +
+    card('', 'var(--spon)', '家長贊助款', s) +
+    `<div class="card stat total">
+      <div class="lbl">805 班級可用總資金</div>
+      <div class="val num"><small>$</small>${fmt(f.bal + s.bal)}</div>
+      <div class="sub num">班費 ${money(f.bal)} ＋ 贊助款 ${money(s.bal)}</div>
+      <div class="sub num" style="margin-top:4px">本學期累計支出 ${money(f.exp + s.exp)}</div>
+    </div>`;
+}
+
+function renderCats() {
+  const m = {};
+  [...S.fund, ...S.sponsor].forEach(e => { if (+e.expense > 0) m[e.category] = (m[e.category] || 0) + (+e.expense); });
+  const arr = Object.entries(m).sort((a, b) => b[1] - a[1]);
+  const total = arr.reduce((a, b) => a + b[1], 0);
+  if (!arr.length) { $('#cats').innerHTML = '<div class="empty">本學期尚無支出</div>'; return; }
+  $('#cats').innerHTML = arr.map(([k, v]) => `<div class="cat-row">
+      <span>${esc(k)}</span>
+      <div class="cat-bar"><b style="width:${(v / total * 100).toFixed(1)}%;background:${CAT_COLOR[k] || 'var(--accent)'}"></b></div>
+      <span class="amt num">${money(v)} <small style="color:var(--muted)">${(v / total * 100).toFixed(0)}%</small></span>
+    </div>`).join('') +
+    `<div class="cat-row" style="border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-weight:700"><span>合計</span><span></span><span class="amt num">${money(total)}</span></div>`;
+}
+
+function renderFlow() {
+  const f = totals(S.fund), s = totals(S.sponsor);
+  $('#flow').innerHTML = `
+    <div class="flow-row"><span>723 班費結轉</span><b class="num">${money(f.open)}</b></div>
+    <div class="flow-row"><span>723 贊助款結轉</span><b class="num">${money(s.open)}</b></div>
+    <div class="flow-row"><span>805 本學期新增收入</span><b class="num in">+${money(f.newInc + s.newInc)}</b></div>
+    <div class="flow-row"><span>805 本學期支出</span><b class="num out">−${money(f.exp + s.exp)}</b></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">七年級完整帳目請點右上角「723 歷史帳目」</div>`;
+}
+
+function chipCls(c) { return 'c-' + String(c || '').slice(0, 2); }
+
+function renderLedger() {
+  const L = S[S.acc], t = totals(L);
+  $('#ledgerSum').innerHTML = `
+    <div><span>收入合計（含結轉）</span><b class="num in">${money(t.inc)}</b></div>
+    <div><span>支出合計</span><b class="num out">${money(t.exp)}</b></div>
+    <div><span>目前結餘</span><b class="num">${money(t.bal)}</b></div>`;
+  if (!L.length) {
+    $('#ledgerBody').innerHTML = '<tr><td colspan="7" class="empty">尚無資料</td></tr>';
+    $('#ledgerCards').innerHTML = '<div class="empty">尚無資料</div>';
+    return;
+  }
+  let bal = 0;
+  const rows = L.map(e => { bal += (+e.income || 0) - (+e.expense || 0); return Object.assign({ bal }, e); });
+  const copyLink = e => /10月.*影印/.test(e.desc) ? `<button class="linkchip" onclick="openCopy()" title="查看各科影印明細"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>各科明細</button>` : '';
+  const acts = e => `<button class="mini" title="修改" onclick="openEntry('${esc(e.id)}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg></button><button class="mini del" title="刪除" onclick="askDelete('${esc(e.id)}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`;
+  $('#ledgerBody').innerHTML = rows.map(e => `<tr>
+      <td class="d num">${esc(e.date)}</td>
+      <td><span class="chip ${chipCls(e.category)}">${esc(e.category)}</span></td>
+      <td><div class="desc">${esc(e.desc)}${copyLink(e)}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</td>
+      <td class="r num in">${+e.income ? fmt(e.income) : ''}</td>
+      <td class="r num out">${+e.expense ? fmt(e.expense) : ''}</td>
+      <td class="r num">${fmt(e.bal)}</td>
+      <td class="r only-admin">${acts(e)}</td>
+    </tr>`).join('');
+  $('#ledgerCards').innerHTML = rows.slice().reverse().map(e => `<div class="lc">
+      <div class="l1"><span class="num">${esc(e.date)}　<span class="chip ${chipCls(e.category)}">${esc(e.category)}</span></span><span class="only-admin">${acts(e)}</span></div>
+      <div class="l2"><div><div class="desc">${esc(e.desc)}${copyLink(e)}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</div>
+        <div><div class="amt num ${+e.income ? 'in' : 'out'}">${+e.income ? '+' + fmt(e.income) : '−' + fmt(e.expense)}</div><div class="bal num">結餘 ${fmt(e.bal)}</div></div></div>
+    </div>`).join('');
+}
+
+const AV_COLORS = ['#D47F57','#5F8F7B','#C99536','#8B7BB8','#6E93BD','#B8746A'];
+function renderNotices() {
+  const all = S.notices.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const wait = all.filter(n => n.status !== '已入帳');
+  const dot = $('#waitDot'); dot.textContent = wait.length; dot.style.display = S.pw && wait.length ? '' : 'none';
+  const okSum = all.filter(n => n.status === '已入帳').reduce((a, n) => a + (+n.amount || 0), 0);
+  $('#nsum').innerHTML = `<span>共 <b>${all.length}</b> 筆</span><span>待確認 <b>${wait.length}</b> 筆</span><span>已入帳 <b class="num">${money(okSum)}</b></span>`;
+  let L = all;
+  if (S.nf === 'wait') L = wait; else if (S.nf !== 'all') L = all.filter(n => n.kind === S.nf);
+  if (!L.length) { $('#nlist').innerHTML = '<div class="empty">目前沒有匯款通知</div>'; return; }
+  $('#nlist').innerHTML = L.map((n, i) => {
+    const ok = n.status === '已入帳';
+    const ch = String(n.parentOf || '?').replace(/^[\d\s號]+/, '').charAt(0) || '?';
+    const col = AV_COLORS[(n.parentOf || '').length % AV_COLORS.length];
+    return `<div class="nitem">
+      <div class="avatar" style="background:${col}">${esc(ch)}</div>
+      <div>
+        <div class="who">${esc(n.parentOf)} 的家長${S.pw && n.payer ? `<span class="payer">戶名：${esc(n.payer)}</span>` : ''}</div>
+        <div class="meta num">${esc(n.date)}　・　後五碼 ${esc(n.last5)}　・　<span class="chip" style="font-size:11px;padding:0 7px">${esc(n.kind)}</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="amt num">${money(n.amount)}</div>
+        <span class="st ${ok ? 'ok' : 'wait'}">${ok ? '已入帳' : '待確認'}</span>
+        <div class="admin-actions only-admin">
+          <button class="tbtn ${ok ? '' : 'okb'}" onclick="setStatus('${esc(n.id)}','${ok ? '待確認' : '已入帳'}')">${ok ? '改回待確認' : '確認入帳'}</button>
+          <button class="tbtn" onclick="askDeleteNotice('${esc(n.id)}')">刪除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderInfo() {
+  let pi = (S.info['匯款資訊'] || '').trim();
+  if (!pi || /^（請填寫/.test(pi)) pi = '兆豐銀行（017）敦化分行\n帳號：210-10370341\n戶名：黃瀞嬅';
+  const show = !!pi;
+  $('#payinfo').style.display = show ? '' : 'none';
+  if (show) {
+    const acct = (pi.match(/\d[\d-]{7,}\d/) || [''])[0];
+    $('#payinfo').innerHTML = '<b>班費匯款帳戶</b>' + esc(pi) + (acct ? `<div style="margin-top:8px"><button type="button" class="tbtn" onclick="copyAcct('${acct.replace(/-/g, '')}')">複製帳號</button></div>` : '');
+  }
+  const an = (S.info['公告'] || '').trim();
+  $('#announce').style.display = an ? '' : 'none';
+  if (an) $('#announce').textContent = an;
+}
+
+function copyAcct(a) {
+  const done = () => toast('已複製帳號 ' + a);
+  if (navigator.clipboard) navigator.clipboard.writeText(a).then(done, () => prompt('請複製帳號', a));
+  else prompt('請複製帳號', a);
+}
+/* ---------- 互動 ---------- */
+function go(v) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  history.replaceState(null, '', v === 'notice' ? '#notice' : '#');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function setAcc(a) {
+  S.acc = a;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.acc === a));
+  renderLedger();
+}
+$('#nfilter').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.nf = b.dataset.f;
+  document.querySelectorAll('#nfilter button').forEach(x => x.classList.toggle('on', x === b));
+  renderNotices();
+});
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400); }
+function openModal(html, wide) { const m = $('#modal'); m.className = 'modal' + (wide ? ' wide' : ''); m.innerHTML = html; $('#mask').classList.add('on'); document.body.style.overflow = 'hidden'; }
+function closeModal() { $('#mask').classList.remove('on'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+const X = '<button class="x" onclick="closeModal()" aria-label="關閉"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+
+/* 匯款通知表單 */
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+$('#f-date').value = today();
+$('#f-who').insertAdjacentHTML('beforeend', STUDENTS.map(n => `<option>${esc(n)}</option>`).join('') + '<option value="__other">其他（自行填寫）</option>');
+$('#f-who').addEventListener('change', e => { const o = e.target.value === '__other'; $('#f-parent').style.display = o ? '' : 'none'; if (o) $('#f-parent').focus(); });
+$('#f-last5').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); });
+$('#nform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = {
+    kind: document.querySelector('input[name=kind]:checked').value,
+    date: $('#f-date').value.replace(/^\d{4}-/, '').replace('-', '/'),
+    amount: Math.round(+$('#f-amt').value),
+    parentOf: $('#f-who').value === '__other' ? $('#f-parent').value.trim() : $('#f-who').value,
+    payer: $('#f-payer').value.trim(),
+    last5: $('#f-last5').value.trim()
+  };
+  const yr = $('#f-date').value.slice(0, 4);
+  if (!$('#f-date').value) return toast('請選擇匯款日期');
+  if (!(v.amount > 0)) return toast('請填寫正確金額');
+  if (!v.parentOf) return toast('請選擇是哪位同學的家長');
+  if (!v.payer) return toast('請填寫匯款戶名');
+  if (!/^\d{5}$/.test(v.last5)) return toast('帳號後五碼需為 5 位數字');
+  v.date = yr + '/' + v.date;
+  const btn = $('#nsubmit'); btn.disabled = true; btn.textContent = '送出中…';
+  try {
+    const r = await api('addNotice', v);
+    if (!r.ok) throw new Error(r.error);
+    $('#nform').style.display = 'none'; $('#ndone').style.display = '';
+    await load(true);
+  } catch (err) { toast(err.message || '送出失敗，請再試一次'); }
+  btn.disabled = false; btn.textContent = '送出匯款通知';
+});
+function resetForm() {
+  $('#nform').reset(); $('#f-date').value = today(); $('#f-parent').style.display = 'none';
+  $('#nform').style.display = ''; $('#ndone').style.display = 'none';
+}
+
+/* 總務登入 */
+function openLogin() {
+  if (S.pw) return logout();
+  openModal(`<div class="mhead"><div><h3>總務登入</h3><p>登入後可新增、修改、刪除收支，並確認匯款入帳</p></div>${X}</div>
+    <form onsubmit="doLogin(event)">
+      <div class="field"><label for="pw">管理密碼</label><input class="inp" type="password" id="pw" autocomplete="current-password" required></div>
+      ${DEMO ? '<div class="field help" style="margin-top:-6px">預覽模式密碼：demo</div>' : ''}
+      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="lbtn">登入</button></div>
+    </form>`);
+  setTimeout(() => $('#pw').focus(), 50);
+}
+async function doLogin(e) {
+  e.preventDefault();
+  const pw = $('#pw').value, b = $('#lbtn'); b.disabled = true;
+  try {
+    const r = await api('login', { password: pw });
+    if (!r.ok) throw new Error(r.error);
+    S.pw = pw; try { sessionStorage.setItem('c805pw', pw); } catch (x) {}
+    document.body.classList.add('admin'); $('#loginLink').textContent = '總務登出';
+    closeModal(); toast('歡迎，總務媽媽 ✦'); load(true);
+  } catch (err) { toast(err.message || '登入失敗'); b.disabled = false; }
+}
+function logout(silent) {
+  S.pw = null; try { sessionStorage.removeItem('c805pw'); } catch (x) {}
+  document.body.classList.remove('admin'); $('#loginLink').textContent = '總務登入';
+  if (!silent) { toast('已登出'); load(true); }
+}
+
+/* 新增／修改收支 */
+function openEntry(id) {
+  const acc = S.acc, e = id ? S[acc].find(x => x.id === id) : null;
+  const type = e ? (+e.income > 0 ? 'income' : 'expense') : 'expense';
+  const accName = acc === 'fund' ? '一般班費' : '家長贊助款';
+  const d = new Date();
+  openModal(`<div class="mhead"><div><h3>${e ? '修改' : '新增'}收支</h3><p>帳戶：${accName}</p></div>${X}</div>
+    <form id="eform" onsubmit="saveEntry(event,'${e ? esc(e.id) : ''}')">
+      <div class="field"><label>收支類型</label>
+        <div class="kinds">
+          <label><input type="radio" name="etype" value="expense" ${type === 'expense' ? 'checked' : ''} onchange="fillCats()"><span>支出</span></label>
+          <label><input type="radio" name="etype" value="income" ${type === 'income' ? 'checked' : ''} onchange="fillCats()"><span>收入</span></label>
+        </div></div>
+      <div class="row2">
+        <div class="field"><label for="e-date">日期<em>*</em></label><input class="inp" id="e-date" maxlength="20" value="${esc(e ? e.date : (d.getMonth() + 1 + '').padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'))}" placeholder="例：12/09 或 8上校慶"></div>
+        <div class="field"><label for="e-amt">金額<em>*</em></label><input class="inp num" type="number" id="e-amt" inputmode="numeric" min="1" step="1" value="${e ? (+e.income || +e.expense) : ''}"></div>
+      </div>
+      <div class="field"><label for="e-cat">類別</label><select class="inp" id="e-cat"></select></div>
+      <div class="field"><label for="e-desc">摘要說明<em>*</em></label><input class="inp" id="e-desc" maxlength="120" value="${esc(e ? e.desc : '')}" placeholder="例：第二次段考鼓勵點心"></div>
+      <div class="field"><label for="e-note">備註</label><textarea class="inp" id="e-note" rows="2" maxlength="200" placeholder="例：發票／收據說明、計算方式">${esc(e ? e.note : '')}</textarea></div>
+      <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="ebtn">儲存</button></div>
+    </form>`);
+  fillCats(e ? e.category : null);
+}
+function fillCats(sel) {
+  const type = document.querySelector('input[name=etype]:checked').value;
+  const list = CATS[S.acc][type].slice();
+  if (sel && !list.includes(sel)) list.unshift(sel);
+  $('#e-cat').innerHTML = list.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+async function saveEntry(ev, id) {
+  ev.preventDefault();
+  const type = document.querySelector('input[name=etype]:checked').value;
+  const amt = Math.round(+$('#e-amt').value);
+  const entry = { id: id || '', date: $('#e-date').value.trim(), category: $('#e-cat').value, desc: $('#e-desc').value.trim(),
+    note: $('#e-note').value.trim(), income: type === 'income' ? amt : 0, expense: type === 'expense' ? amt : 0 };
+  if (!entry.date) return toast('請填寫日期');
+  if (!(amt > 0)) return toast('請填寫正確金額');
+  if (!entry.desc) return toast('請填寫摘要說明');
+  const b = $('#ebtn'); b.disabled = true; b.textContent = '儲存中…';
+  try {
+    const r = await api('saveEntry', { account: S.acc, entry });
+    if (!r.ok) throw new Error(r.error);
+    closeModal(); toast(id ? '已更新' : '已新增'); await load(true);
+  } catch (err) { toast(err.message || '儲存失敗'); b.disabled = false; b.textContent = '儲存'; }
+}
+function confirmBox(title, text, onOk) {
+  openModal(`<div class="mhead"><div><h3>${title}</h3><p>${text}</p></div>${X}</div>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn danger" id="cbtn">確定刪除</button></div>`);
+  $('#cbtn').onclick = async () => { $('#cbtn').disabled = true; await onOk(); };
+}
+function askDelete(id) {
+  const e = S[S.acc].find(x => x.id === id); if (!e) return;
+  confirmBox('刪除這筆收支？', `${esc(e.date)}　${esc(e.desc)}　${money(+e.income || +e.expense)}<br>刪除後無法復原。`, async () => {
+    const r = await api('deleteEntry', { account: S.acc, id });
+    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
+    toast('已刪除'); load(true);
+  });
+}
+async function setStatus(id, status) {
+  const r = await api('setNoticeStatus', { id, status });
+  if (!r.ok) return toast(r.error || '更新失敗');
+  toast(status === '已入帳' ? '已確認入帳' : '已改回待確認'); load(true);
+}
+function askDeleteNotice(id) {
+  const n = S.notices.find(x => x.id === id); if (!n) return;
+  confirmBox('刪除這筆匯款通知？', `${esc(n.parentOf)} 的家長　${money(n.amount)}　後五碼 ${esc(n.last5)}<br>刪除後無法復原。`, async () => {
+    const r = await api('deleteNotice', { id });
+    closeModal(); if (!r.ok) return toast(r.error || '刪除失敗');
+    toast('已刪除'); load(true);
+  });
+}
+
+/* 723 歷史帳目 */
+function histTable(rows) {
+  const ti = rows.reduce((a, r) => a + r[3], 0), te = rows.reduce((a, r) => a + r[4], 0);
+  return `<div class="tscroll"><table class="ht"><thead><tr><th>日期</th><th>類別</th><th>摘要</th><th class="r">收入</th><th class="r">支出</th><th class="r">結餘</th><th>備註</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="num">${r[0]}</td><td><span class="chip ${chipCls(r[1])}">${r[1]}</span></td><td>${r[2]}</td><td class="r num in">${r[3] ? fmt(r[3]) : ''}</td><td class="r num out">${r[4] ? fmt(r[4]) : ''}</td><td class="r num">${fmt(r[5])}</td><td style="color:var(--muted);font-size:12px">${r[6]}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td colspan="3">合計</td><td class="r num in">${fmt(ti)}</td><td class="r num out">${fmt(te)}</td><td class="r num">${fmt(ti - te)}</td><td></td></tr></tfoot></table></div>`;
+}
+function openHistory() {
+  openModal(`<div class="mhead"><div><h3>723 歷史帳目</h3><p>七年級完整收支紀錄（唯讀），期末結餘已結轉至 805</p></div>${X}</div>
+    <div class="hist-h">結轉總覽</div>
+    <div class="tscroll"><table class="ht"><thead><tr><th>帳戶</th><th class="r">期初</th><th class="r">新增收入</th><th class="r">總可用</th><th class="r">總支出</th><th class="r">期末結餘</th></tr></thead><tbody>
+    ${H723.summary.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td class="r num ${i === 4 ? '' : ''}" ${i === 4 ? 'style="font-weight:700"' : ''}>${fmt(v)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="hist-h"><i style="width:8px;height:8px;border-radius:50%;background:var(--fund);display:inline-block"></i>723 一般班費</div>${histTable(H723.fund)}
+    <div class="hist-h"><i style="width:8px;height:8px;border-radius:50%;background:var(--spon);display:inline-block"></i>723 家長贊助專款</div>${histTable(H723.sponsor)}`, true);
+}
+/* 10 月影印附表 */
+function openCopy() {
+  const t = COPY10.reduce((a, r) => ({ n: a.n + r[2], c: a.c + r[3], m: a.m + r[4] }), { n: 0, c: 0, m: 0 });
+  openModal(`<div class="mhead"><div><h3>10 月份影印明細</h3><p>10/01–10/30 各科影印費，共 ${t.n} 筆、${t.c} 份，已於 11/06 轉帳繳納</p></div>${X}</div>
+    <div class="tscroll"><table class="ht"><thead><tr><th>科目</th><th>任課老師</th><th class="r">筆數</th><th class="r">份數</th><th class="r">金額</th><th>佔比</th><th>備註</th></tr></thead><tbody>
+    ${COPY10.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td class="r num">${fmt(r[4])}</td><td class="num" style="white-space:nowrap"><span class="pbar"><b style="width:${(r[4] / t.m * 100).toFixed(1)}%"></b></span>${(r[4] / t.m * 100).toFixed(1)}%</td><td style="color:var(--muted);font-size:12px">${r[5]}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td>合計</td><td>9 科</td><td class="r num">${t.n}</td><td class="r num">${t.c}</td><td class="r num">${fmt(t.m)}</td><td>100%</td><td style="font-weight:400;color:var(--muted);font-size:12px">與影印中心帳單相符</td></tr></tfoot></table></div>`, true);
+}
+
+/* ---------- 啟動 ---------- */
+(function init() {
+  if (DEMO) {
+    $('#demoBar').style.display = '';
+    $('#demoBar').innerHTML = '目前是<b>預覽模式</b>：資料只存在這台裝置。接上 Google 試算表後才會正式共用。（總務預覽密碼：demo）';
+  }
+  try { const pw = sessionStorage.getItem('c805pw'); if (pw) { S.pw = pw; document.body.classList.add('admin'); $('#loginLink').textContent = '總務登出'; } } catch (e) {}
+  if (location.hash === '#notice') go('notice');
+  load();
+  setInterval(() => { if (!document.hidden && !$('#mask').classList.contains('on')) load(true); }, 60000);
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>805 班級帳本｜班費與家長贊助款</title>
+<meta name="description" content="805 班費與家長贊助款收支公開與匯款通知">
+<meta name="theme-color" content="#FAF5EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF5EC; --paper:#FFFDF9; --ink:#3B332D; --ink2:#5E544C; --muted:#9A8D82; --line:#EDE3D5; --line2:#F4ECE1;
+  --accent:#D47F57; --accent-d:#B9643E; --accent-soft:#FBE9DE;
+  --fund:#5F8F7B; --fund-soft:#E3EFE8;
+  --spon:#C99536; --spon-soft:#FAEFD6;
+  --in:#4F8A66; --out:#C0675A; --out-soft:#F8E4DF;
+  --radius:18px; --shadow:0 1px 2px rgba(80,55,30,.05),0 6px 22px rgba(120,85,50,.07);
+  --serif:"Noto Serif TC",serif; --sans:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;
+  background-image:radial-gradient(circle at 12% -10%,#FCE7D6 0,transparent 42%),radial-gradient(circle at 105% 8%,#E6F0E6 0,transparent 36%);
+  background-repeat:no-repeat;min-height:100vh}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+/* header */
+header{padding:26px 0 8px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:54px;height:54px;border-radius:16px;background:var(--paper);box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
+.brand h1{font-family:var(--serif);font-size:24px;margin:0;letter-spacing:.06em;line-height:1.3}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.icon-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ibtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--ink2);transition:.15s}
+.ibtn:hover{border-color:var(--accent);color:var(--accent-d)}
+.ibtn svg{flex:none}
+/* nav */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(250,245,236,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:14px;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px}
+.tab{border:0;background:none;padding:13px 16px 11px;font-size:15px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;display:flex;align-items:center;gap:7px}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .dot{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;display:inline-grid;place-items:center}
+main{padding:22px 0 60px}
+section.view{display:none}
+section.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* cards */
+.card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px}
+.stat{position:relative;overflow:hidden}
+.stat .lbl{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat .lbl i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.stat .val{font-size:30px;font-weight:700;margin:6px 0 2px;line-height:1.2}
+.stat .val small{font-size:15px;font-weight:500;color:var(--muted);margin-right:3px}
+.stat .sub{font-size:12.5px;color:var(--muted)}
+.stat.total{background:linear-gradient(135deg,#E48E63,#C96E48);color:#fff}
+.stat.total .lbl,.stat.total .sub,.stat.total .val small{color:rgba(255,255,255,.85)}
+.stat.total::after{content:"";position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+.meter{height:7px;background:var(--line2);border-radius:99px;margin:12px 0 6px;overflow:hidden}
+.meter b{display:block;height:100%;border-radius:99px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.nw{white-space:nowrap}
+h2.sec{font-family:var(--serif);font-size:18px;margin:0 0 14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+h2.sec .hint{font-family:var(--sans);font-size:12px;color:var(--muted);font-weight:400;letter-spacing:0}
+.cat-row{display:grid;grid-template-columns:7.5em 1fr auto;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.cat-bar{height:10px;background:var(--line2);border-radius:99px;overflow:hidden}
+.cat-bar b{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.cat-row .amt{min-width:6.5em;text-align:right;color:var(--ink2)}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--line2);font-size:14px}
+.flow-row b{font-weight:700}
+/* ledger */
+.ledger-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--paper);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 18px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px}
+.seg button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:500;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:var(--paper);color:var(--ink2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-d)}
+.btn.danger{background:var(--out)}
+.btn:disabled{opacity:.55;cursor:wait}
+.sumbar{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:6px}
+.sumbar div{padding:0 6px}
+.sumbar span{display:block;font-size:12px;color:var(--muted)}
+.sumbar b{font-size:19px}
+table.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.lt td{padding:12px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+.lt tr:last-child td{border-bottom:0}
+.lt .r{text-align:right;white-space:nowrap}
+.lt .d{white-space:nowrap;color:var(--ink2)}
+.lt .desc{font-weight:500}
+.lt .note{font-size:12.5px;color:var(--muted);margin-top:2px}
+.in{color:var(--in)} .out{color:var(--out)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.chip.c-收入,.chip.c-期初{background:var(--fund-soft);color:#3F6E5A}
+.chip.c-書籍{background:#EAE6F4;color:#625590}
+.chip.c-考卷{background:#E3ECF6;color:#4A6C92}
+.chip.c-班級{background:var(--accent-soft);color:var(--accent-d)}
+.chip.c-段考{background:var(--spon-soft);color:#9A6E1E}
+.chip.c-代收{background:#EFEAE3;color:#7A6A58}
+.mini{border:0;background:none;padding:4px 6px;border-radius:8px;color:var(--muted);display:inline-flex}
+.mini:hover{background:var(--line2);color:var(--ink)}
+.mini.del:hover{color:var(--out);background:var(--out-soft)}
+.linkchip{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:11.5px;padding:1px 8px 1px 6px;color:var(--accent-d);margin-left:6px;vertical-align:1px}
+.linkchip:hover{border-color:var(--accent)}
+.lcards{display:none}
+/* notice */
+.ngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink2)}
+.field label em{font-style:normal;color:var(--out);margin-left:2px}
+.field .help{font-size:12px;color:var(--muted);margin-top:5px}
+.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:16px;outline:none;transition:.15s;appearance:none;-webkit-appearance:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A8D82' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kinds{display:flex;gap:8px}
+.kinds label{flex:1;margin:0}
+.kinds input{position:absolute;opacity:0;pointer-events:none}
+.kinds span{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:#fff;font-weight:500;color:var(--ink2);transition:.15s}
+.kinds input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-d)}
+.kinds input:focus-visible+span{box-shadow:0 0 0 3px var(--accent-soft)}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink2);background:var(--fund-soft);border-radius:12px;padding:10px 12px;margin:4px 0 16px}
+.payinfo{background:var(--spon-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:16px;white-space:pre-line;color:#6B4E16}
+.payinfo b{display:block;font-size:12px;color:#9A6E1E;margin-bottom:2px}
+.done{text-align:center;padding:24px 6px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--fund-soft);display:grid;place-items:center;margin:0 auto 12px}
+.done h3{font-family:var(--serif);margin:0 0 6px}
+.done p{color:var(--muted);margin:0 0 18px;font-size:14px}
+.nlist{display:flex;flex-direction:column}
+.nitem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line2)}
+.nitem:last-child{border-bottom:0}
+.avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.nitem .who{font-weight:500}
+.nitem .meta{font-size:12.5px;color:var(--muted)}
+.nitem .amt{font-weight:700;text-align:right}
+.st{font-size:11.5px;padding:1px 8px;border-radius:999px;display:inline-block;margin-top:3px}
+.st.wait{background:#FFF1D9;color:#A8741A}
+.st.ok{background:var(--fund-soft);color:#3F6E5A}
+.payer{font-size:12px;color:var(--accent-d);background:var(--accent-soft);padding:1px 7px;border-radius:6px;margin-left:4px}
+.nfilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nfilter button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--ink2)}
+.nfilter button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.nsum{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.nsum b{color:var(--ink)}
+.admin-actions{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;color:var(--ink2)}
+.tbtn.okb{border-color:#BFD8C8;color:#3F6E5A}
+.tbtn:hover{border-color:var(--accent)}
+/* footer */
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 40px}
+footer button{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+.adminbar{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:13.5px}
+body.admin .adminbar{display:flex}
+.adminbar button{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px}
+.only-admin{display:none!important}
+body.admin .only-admin{display:revert!important}
+body.admin .btn.only-admin{display:inline-flex!important}
+.demo{background:#FFF4DC;border:1px dashed #E5C27A;color:#7A5A1C;border-radius:12px;padding:9px 14px;font-size:13px;margin-bottom:16px}
+.notice-banner{background:var(--paper);border-left:4px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;box-shadow:var(--shadow)}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(50,38,28,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:0}
+.mask.on{display:flex;animation:fade .2s}
+.modal{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.modal.wide{max-width:860px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.mhead h3{font-family:var(--serif);margin:0;font-size:19px;letter-spacing:.03em}
+.mhead p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.x{border:0;background:var(--line2);width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--ink2)}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.hist-h{font-weight:700;font-size:14px;margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.ht th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ht td{padding:8px 6px;border-bottom:1px solid var(--line2)}
+.ht .r{text-align:right;white-space:nowrap}
+.ht tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
+.pbar{display:inline-block;width:56px;height:6px;border-radius:9px;background:var(--line2);vertical-align:middle;margin-right:6px;overflow:hidden}
+.pbar b{display:block;height:100%;background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:80;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.skel{background:linear-gradient(90deg,var(--line2),#fff,var(--line2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;height:14px;margin:10px 0}
+@keyframes sk{to{background-position:-200% 0}}
+@media (min-width:720px){
+  .mask{align-items:center;padding:20px}
+  .modal{border-radius:22px}
+}
+@media (max-width:820px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stat.total{grid-column:1/-1;order:-1}
+  .grid2,.ngrid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  header{padding-top:18px}
+  .top{flex-direction:column}
+  .icon-btns{justify-content:flex-start}
+  .brand h1{font-size:21px}
+  .logo{width:46px;height:46px}
+  .stat .val{font-size:24px}
+  .stat .sep{display:none}
+  .stat .sub .nw{display:block}
+  .stat.total .val{font-size:30px}
+  table.lt{display:none}
+  .lcards{display:block}
+  .lc{padding:13px 2px;border-bottom:1px solid var(--line2)}
+  .lc:last-child{border-bottom:0}
+  .lc .l1{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .lc .l2{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
+  .lc .desc{font-weight:500}
+  .lc .amt{font-weight:700;white-space:nowrap}
+  .lc .note{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .lc .bal{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+  .sumbar b{font-size:16px}
+  .tab{padding:12px 12px 10px}
+  .card{padding:16px}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M6 8.5C6 7.1 7.1 6 8.5 6H16v20H8.5A2.5 2.5 0 0 1 6 23.5v-15Z" fill="#F7D9C6"/><path d="M16 6h7.5C24.9 6 26 7.1 26 8.5v15a2.5 2.5 0 0 1-2.5 2.5H16V6Z" fill="#DCEBE1"/><path d="M16 6v20" stroke="#D47F57" stroke-width="1.6"/><path d="M16 13.6c-1.6-1.9-4.4-.7-3.9 1.5.4 1.6 3.9 3.9 3.9 3.9s3.5-2.3 3.9-3.9c.5-2.2-2.3-3.4-3.9-1.5Z" fill="#D47F57"/></svg>
+      </div>
+      <div>
+        <h1>805 班級帳本</h1>
+        <p>班費與家長贊助款收支公開 ・ <span id="syncTime">讀取中…</span></p>
+      </div>
+    </div>
+    <div class="icon-btns">
+      <button class="ibtn" onclick="openHistory()" title="七年級 723 歷史帳目">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        723 歷史帳目
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="主要分頁">
+  <div class="wrap">
+    <button class="tab on" data-view="book" onclick="go('book')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h3M8 17h6"/></svg>
+      班級帳本
+    </button>
+    <button class="tab" data-view="notice" onclick="go('notice')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="m4 7 8 6 8-6"/></svg>
+      匯款通知
+      <span class="dot" id="waitDot" style="display:none">0</span>
+    </button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="adminbar">
+    <span>✦ 總務管理模式：可新增、修改、刪除收支，並確認匯款入帳</span>
+    <button onclick="logout()">登出</button>
+  </div>
+  <div id="demoBar" class="demo" style="display:none"></div>
+  <div id="announce" class="notice-banner" style="display:none"></div>
+
+  <!-- ============ 班級帳本 ============ -->
+  <section class="view on" id="v-book">
+    <div class="stats" id="stats">
+      <div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      <div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      <div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 class="sec">本學期支出用途 <span class="hint">班費＋贊助款合計</span></h2>
+        <div id="cats"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec">資金來源與結轉</h2>
+        <div class="flow" id="flow"></div>
+      </div>
+    </div>
+
+    <div class="ledger-head">
+      <div class="seg" role="tablist">
+        <button class="on" data-acc="fund" onclick="setAcc('fund')"><i style="background:var(--fund)"></i>一般班費</button>
+        <button data-acc="sponsor" onclick="setAcc('sponsor')"><i style="background:var(--spon)"></i>家長贊助款</button>
+      </div>
+      <button class="btn only-admin" onclick="openEntry()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增一筆
+      </button>
+    </div>
+    <div class="card">
+      <div class="sumbar" id="ledgerSum"></div>
+      <table class="lt">
+        <thead><tr><th style="width:84px">日期</th><th style="width:118px">類別</th><th>摘要</th><th class="r">收入</th><th class="r">支出</th><th class="r">結餘</th><th class="only-admin" style="width:72px"></th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <div class="lcards" id="ledgerCards"></div>
+    </div>
+  </section>
+
+  <!-- ============ 匯款通知 ============ -->
+  <section class="view" id="v-notice">
+    <div class="ngrid">
+      <div class="card" id="formCard">
+        <h2 class="sec">填寫匯款通知</h2>
+        <div class="payinfo" id="payinfo" style="display:none"></div>
+        <form id="nform" novalidate>
+          <div class="field">
+            <label>款項類別<em>*</em></label>
+            <div class="kinds">
+              <label><input type="radio" name="kind" value="班費" checked><span>班費</span></label>
+              <label><input type="radio" name="kind" value="贊助款"><span>贊助款</span></label>
+              <label><input type="radio" name="kind" value="其他"><span>其他</span></label>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="f-date">匯款日期<em>*</em></label><input class="inp" type="date" id="f-date" required></div>
+            <div class="field"><label for="f-amt">金額（元）<em>*</em></label><input class="inp num" type="number" id="f-amt" inputmode="numeric" min="1" step="1" placeholder="例：4700" required></div>
+          </div>
+          <div class="field"><label for="f-who">誰的家長<em>*</em></label><select class="inp" id="f-who" required><option value="">請選擇同學座號</option></select>
+            <input class="inp" id="f-parent" maxlength="40" placeholder="請填寫，例：老師／其他家長" style="display:none;margin-top:8px"></div>
+          <div class="row2">
+            <div class="field"><label for="f-payer">匯款戶名<em>*</em></label><input class="inp" id="f-payer" maxlength="40" autocomplete="name" placeholder="匯款帳戶的戶名" required></div>
+            <div class="field"><label for="f-last5">帳號後五碼<em>*</em></label><input class="inp num" id="f-last5" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="12345" required></div>
+          </div>
+          <div class="privacy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F8F7B" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <span>「匯款戶名」只有總務媽媽看得到，用來對帳；公開列表只會顯示日期、金額、帳號後五碼與誰的家長。</span>
+          </div>
+          <button class="btn" type="submit" id="nsubmit" style="width:100%;justify-content:center;padding:13px">送出匯款通知</button>
+        </form>
+        <div class="done" id="ndone" style="display:none">
+          <div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4F8A66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+          <h3>已收到，謝謝您！</h3>
+          <p>總務媽媽對帳後，狀態會改為「已入帳」。</p>
+          <button class="btn ghost" onclick="resetForm()">再填一筆</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec">匯款通知紀錄</h2>
+        <div class="nsum" id="nsum"></div>
+        <div class="nfilter" id="nfilter">
+          <button class="on" data-f="all">全部</button>
+          <button data-f="班費">班費</button>
+          <button data-f="贊助款">贊助款</button>
+          <button data-f="其他">其他</button>
+          <button data-f="wait">待確認</button>
+        </div>
+        <div class="nlist" id="nlist"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>805 班親會 ・ 班費收支由總務媽媽維護，如有疑問歡迎於班級群組詢問</div>
+  <div style="margin-top:6px"><button id="loginLink" onclick="openLogin()">總務登入</button></div>
+</footer>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   設定：把 Google Apps Script 部署後的網址貼在這裡
+   （留空 = 預覽模式，資料只存在自己這台裝置）
+   ========================================================= */
+const CONFIG = {
   API_URL: ''
 };
 
