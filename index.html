@@ -468,6 +468,16 @@ table.ht{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
 .eye:hover,.eye.on{color:var(--accent-d);background:var(--accent-soft)}
 /* 照片牆 */
+.album-item{font:inherit;text-align:left;cursor:pointer;width:100%;padding:0}
+.album-item .cover{height:130px}
+@media (max-width:640px){.album-item .cover{height:118px}}
+.album-item .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.pw-top{margin-bottom:8px}
+.pw-back{padding:5px 12px;font-size:13px}
+.pw-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pw-title b{font-size:16px}
+.pw-title span{font-size:12.5px;color:var(--muted)}
+.pw-up{width:100%;justify-content:center;margin-top:14px}
 .photo-wall{margin-top:16px}
 .pw-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
 .pw-head span,.pw-act span{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
@@ -1430,7 +1440,7 @@ function togglePw(btn) {
     : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   i.focus();
 }
-function lockAlbum() { S.albums = null; S.albumPw = null; S.photos = null; S.photosLoaded = false; try { localStorage.removeItem(ALBUM_PW_KEY); } catch (e) {} renderAlbum(); }
+function lockAlbum() { S.albums = null; S.albumPw = null; S.photos = null; S.photosLoaded = false; S.openAct = null; try { localStorage.removeItem(ALBUM_PW_KEY); } catch (e) {} renderAlbum(); }
 function openAlbum(id) {
   if (!S.albums) {
     S.pendingAlbum = id; closeModal(); go('honor');
@@ -1456,9 +1466,10 @@ function uploadActs() {
   (S.photos || []).forEach(p => list.push(p.act));
   return [...new Set(list.filter(Boolean))];
 }
-function openUpload() {
+function openUpload(pre) {
   if (!S.albums) return openAlbum('');
   const acts = uploadActs();
+  if (pre && !acts.includes(pre)) acts.unshift(pre);
   openModal(`<div class="mhead"><div><h3>上傳活動照片</h3><p>照片會傳到班級的雲端資料夾，整理後放進相簿</p></div>${X}</div>
     <div class="field"><label for="u-act">哪一次活動<em>*</em></label><select class="inp" id="u-act" onchange="$('#u-act2').style.display=this.value==='__other'?'':'none'">
       ${acts.map(a => `<option>${esc(a)}</option>`).join('')}<option value="__other">其他（自行填寫）</option></select>
@@ -1469,6 +1480,7 @@ function openUpload() {
       <div class="help">照片會自動縮小再上傳，一次最多 30 張。</div></div>
     <div id="u-prog" class="u-prog" style="display:none"><div class="bar"><b id="u-bar"></b></div><span id="u-txt"></span></div>
     <div class="mfoot"><button type="button" class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="u-btn" onclick="doUpload()">開始上傳</button></div>`);
+  if (pre) $('#u-act').value = pre;
   if (!acts.length) $('#u-act').value = '__other';
 }
 function pickedFiles() {
@@ -1529,21 +1541,7 @@ function renderAlbum() {
       </div></div>`;
     return;
   }
-  const list = S.albums.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const pal = ['#F4C9AE', '#CFE3D6', '#FBE3B0', '#E3DDF2', '#D7E5F2', '#F6D3DE'];
-  box.innerHTML = `<div class="card hcard album-card">${head}
-    ${list.length ? `<div class="album-grid">${list.map((a, i) => `<a class="album-item" href="${esc(a.link)}" target="_blank" rel="noopener">
-        <div class="cover" style="background:${pal[i % pal.length]}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></div>
-        <div class="meta"><b>${esc(a.title)}</b><span>${a.date ? esc(mdw(a.date)) : ''}${a.note ? '・' + esc(a.note) : ''}</span><em>${a.collab ? '打開相簿・可新增照片 ↗' : '打開 Google 相簿 ↗'}</em></div></a>`).join('')}</div>`
-      : '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>還沒有相簿，活動照片整理好後會放在這裡</div>'}
-    <div id="photoWall" class="photo-wall"></div>
-    <div class="share-box">
-      <div><b>想分享活動照片？</b>
-        <ol><li>按「上傳活動照片」按鈕，選活動、挑照片就送出，<b>不需要任何帳號</b>。</li>
-        <li>有 Google 帳號的話，也可以打開標示「可新增照片」的相簿，按右上角「＋」加入照片。</li></ol></div>
-      <button class="btn" onclick="openUpload()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>上傳活動照片</button>
-    </div>
-    <div class="cal-note" style="margin-top:10px">照片放在 Google 相簿，點進去可以瀏覽、下載原圖。請勿將相簿連結轉傳給班級以外的人。</div></div>`;
+  box.innerHTML = `<div class="card hcard album-card">${head}<div id="photoWall" class="photo-wall"></div></div>`;
   renderPhotos();
   if (!S.photosLoaded) loadPhotos();
 }
@@ -1559,16 +1557,51 @@ async function loadPhotos(force) {
   S.photosLoading = false;
 }
 const thumbUrl = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const UP_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
+function actDate(act) {
+  const ev = CLASS_EVENTS.find(c => actName(c.title) === act);
+  return ev ? ev.date : '';
+}
+function photoAlbums() {
+  const groups = {};
+  (S.photos || []).forEach(p => { (groups[p.act] = groups[p.act] || []).push(p); });
+  return Object.keys(groups).map(act => {
+    const ps = groups[act].slice().sort((a, b) => a.t - b.t);
+    const d = actDate(act);
+    return { act, photos: ps, cover: ps[0], date: d, sortKey: d || new Date(ps[0].t).toISOString().slice(0, 10) };
+  }).sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+}
+function openAct(act) { S.openAct = act; renderPhotos(); const el = $('#albumBox'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function renderPhotos() {
   const el = $('#photoWall'); if (!el) return;
-  if (!S.photosLoaded) { el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b></div><div class="skel" style="height:80px"></div>'; return; }
-  const ps = S.photos || [];
-  if (!ps.length) { el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b></div><div class="empty" style="padding:14px">還沒有人上傳照片，歡迎第一個分享 📷</div>'; return; }
-  const mine = myPhotos(), groups = {};
-  ps.forEach(p => { (groups[p.act] = groups[p.act] || []).push(p); });
-  el.innerHTML = '<div class="pw-head"><b>家長分享的照片</b><span>共 ' + ps.length + ' 張</span></div>' + Object.keys(groups).map(act => `
-    <div class="pw-group"><div class="pw-act">${esc(act)}<span>${groups[act].length} 張</span></div>
-      <div class="pw-grid">${groups[act].map(p => `<button class="pw-item" onclick="openPhoto('${esc(p.id)}')" aria-label="查看照片"><img loading="lazy" src="${thumbUrl(p.id, 400)}" alt="">${mine[p.id] ? '<span class="mine">我的</span>' : ''}</button>`).join('')}</div></div>`).join('');
+  if (!S.photosLoaded) { el.innerHTML = '<div class="skel" style="height:120px"></div>'; return; }
+  const albums = photoAlbums(), links = (S.albums || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const mine = myPhotos();
+  const cur = S.openAct && albums.find(a => a.act === S.openAct);
+  if (cur) {
+    el.innerHTML = `<div class="pw-top"><button class="btn ghost pw-back" onclick="openAct(null)">‹ 全部相簿</button></div>
+      <div class="pw-title"><b>${esc(cur.act)}</b><span>${cur.date ? esc(mdw(cur.date)) + '・' : ''}${cur.photos.length} 張</span></div>
+      <div class="pw-grid">${cur.photos.map(p => `<button class="pw-item" onclick="openPhoto('${esc(p.id)}')" aria-label="查看照片"><img loading="lazy" src="${thumbUrl(p.id, 400)}" alt="">${mine[p.id] ? '<span class="mine">我的</span>' : ''}</button>`).join('')}</div>
+      <button class="btn pw-up" onclick="openUpload('${esc(cur.act).replace(/'/g, '&#39;')}')">${UP_ICON}上傳到這本相簿</button>`;
+    return;
+  }
+  S.openAct = null;
+  const pal = ['#F4C9AE', '#CFE3D6', '#FBE3B0', '#E3DDF2', '#D7E5F2', '#F6D3DE'];
+  const items = albums.map(a => `<button class="album-item" onclick="openAct('${esc(a.act).replace(/'/g, '&#39;')}')">
+      <div class="cover"><img loading="lazy" src="${thumbUrl(a.cover.id, 500)}" alt=""></div>
+      <div class="meta"><b>${esc(a.act)}</b><span>${a.date ? esc(mdw(a.date)) + '・' : ''}${a.photos.length} 張照片</span></div></button>`)
+    .concat(links.map((a, i) => `<a class="album-item" href="${esc(a.link)}" target="_blank" rel="noopener">
+      <div class="cover" style="background:${pal[i % pal.length]}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></div>
+      <div class="meta"><b>${esc(a.title)}</b><span>${a.date ? esc(mdw(a.date)) : ''}${a.note ? '・' + esc(a.note) : ''}</span><em>${a.collab ? '打開相簿・可新增照片 ↗' : '打開 Google 相簿 ↗'}</em></div></a>`));
+  el.innerHTML = (items.length ? `<div class="album-grid">${items.join('')}</div>`
+      : '<div class="pending"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>還沒有照片，歡迎第一個分享 📷</div>')
+    + `<div class="share-box">
+      <div><b>想分享活動照片？</b>
+        <ol><li>按「上傳活動照片」，選活動、挑照片就送出，<b>不需要任何帳號</b>。</li>
+        <li>同一個活動的照片會自動放進同一本相簿。</li></ol></div>
+      <button class="btn" onclick="openUpload()">${UP_ICON}上傳活動照片</button>
+    </div>
+    <div class="cal-note" style="margin-top:10px">請勿將照片轉傳給班級以外的人。</div>`;
 }
 function openPhoto(id) {
   const p = (S.photos || []).find(x => x.id === id); if (!p) return;
